@@ -629,5 +629,11 @@ elseif(NOT IOS)
     # Seen with GCC 13/14 and Qt 6.4.
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-error=alloc-size-larger-than=")
+        check_cxx_compiler_flag("-Wsfinae-incomplete" HAVE_W_SFINAE_INCOMPLETE)
+        if(HAVE_W_SFINAE_INCOMPLETE)
+            # GCC 16 reports this while MOC unity sources complete a type that a
+            # previous generated translation unit only saw as a forward decl.
+            set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-error=sfinae-incomplete")
+        endif()
     endif()
 endif()
