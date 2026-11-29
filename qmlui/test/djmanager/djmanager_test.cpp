@@ -435,6 +435,13 @@ void DjManager_Test::loadShowEmitsRequest()
     mgr.loadShow("/m/noshow.mp3");
     QCOMPARE(spy.count(), 1);
 
+    bridge.setPerformMode(true);
+    mgr.loadShow("/m/load.mp3");
+    QCOMPARE(spy.count(), 1);
+    bridge.setPerformMode(false);
+    mgr.loadShow("/m/load.mp3");
+    QCOMPARE(spy.count(), 2);
+
     delete doc;
 }
 

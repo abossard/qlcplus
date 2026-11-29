@@ -473,7 +473,7 @@ private slots:
     void appRecordControls_followTargetRename_data();
     void appRecordControls_followTargetRename();
     void appPerform_selectionOfTheResolvedShowPassesTheGate();
-    void readOnlyShowSelection_usesForcedPerformPath();
+    void readOnlyShowSelection_allowsNavigationAndForcedPerform();
     void audioSourceUndo_keepsHistoryWhenRunning();
     void appPerformEnd_selectionResolvesAgain_data();
     void appPerformEnd_selectionResolvesAgain();

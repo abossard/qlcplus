@@ -130,8 +130,6 @@ void ShowManager::setReadOnly(bool readOnly)
 
 void ShowManager::setCurrentShowID(int currentShowID)
 {
-    if (m_readOnly)
-        return;
     // a bound take keeps its Show until an automatic source moves it
     ShowCommandRecorder *recorder = ShowCommandRecorder::instance();
     if (recorder != nullptr && recorder->selectionAllowed(quint32(currentShowID)) == false)

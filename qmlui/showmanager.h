@@ -106,8 +106,8 @@ public:
     bool readOnly() const;
     void setReadOnly(bool readOnly);
 
-    /** Set the ID of the Show Function to edit. Rejected, changing nothing,
-     *  while read-only or a recording take is bound to another Show */
+    /** Set the ID of the Show Function to edit. Navigation stays available
+     *  while read-only; a bound recording take still rejects another Show. */
     void setCurrentShowID(int currentShowID);
 
     /** Select a Show resolved by DJ Perform, bypassing manual selection gates */

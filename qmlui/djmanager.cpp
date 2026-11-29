@@ -735,6 +735,8 @@ void DjManager::setDeckCount(int count)
 
 void DjManager::loadShow(const QString &filepath)
 {
+    if (m_bridge != nullptr && m_bridge->performMode())
+        return;
     quint32 showId = m_factory ? m_factory->showIdForFilepath(filepath) : Function::invalidId();
     if (showId == Function::invalidId())
         return;

@@ -18423,7 +18423,7 @@ void ShowCommandRecorder_Test::appPerform_selectionOfTheResolvedShowPassesTheGat
     rig.recorder->setRecording(false);
 }
 
-void ShowCommandRecorder_Test::readOnlyShowSelection_usesForcedPerformPath()
+void ShowCommandRecorder_Test::readOnlyShowSelection_allowsNavigationAndForcedPerform()
 {
     Doc doc(nullptr, 1);
     QQuickView view;
@@ -18436,10 +18436,10 @@ void ShowCommandRecorder_Test::readOnlyShowSelection_usesForcedPerformPath()
     manager.setCurrentShowID(int(a->id()));
     manager.setReadOnly(true);
     manager.setCurrentShowID(int(b->id()));
-    QCOMPARE(manager.currentShowID(), int(a->id()));
-
-    manager.setPerformShowID(int(b->id()));
     QCOMPARE(manager.currentShowID(), int(b->id()));
+
+    manager.setPerformShowID(int(a->id()));
+    QCOMPARE(manager.currentShowID(), int(a->id()));
 }
 
 void ShowCommandRecorder_Test::audioSourceUndo_keepsHistoryWhenRunning()
@@ -18508,8 +18508,9 @@ void ShowCommandRecorder_Test::appPerformEnd_selectionResolvesAgain()
         QCOMPARE(rig.recorder->phaseValue(), int(rec ? ShowRecordPhase::Armed : ShowRecordPhase::Off));
         QCOMPARE(rig.recorder->editBlockedReason(), ShowCommandRecorder::tr("Perform resolves no Show yet"));
     }
-    // while Perform is engaged, ordinary selection resolves nothing even with REC off
-    Show *shown = a;
+    // While Perform is engaged, bound takes still gate ordinary navigation.
+    const bool refused = rec && !gap && selected != a;
+    Show *shown = refused ? a : selected;
     rig.manager->setCurrentShowID(int(selected->id()));
     QCOMPARE(rig.manager->currentShowID(), int(shown->id()));
     QCOMPARE(rig.recorder->boundShowId(), rec && !gap ? a->id() : quint32(Function::invalidId()));
