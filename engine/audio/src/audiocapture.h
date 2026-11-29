@@ -19,6 +19,8 @@
 #include <memory>
 #include <vector>
 
+#include "aubioresults.h"
+
 #define SETTINGS_AUDIO_INPUT_DEVICE   "audio/input"
 #define SETTINGS_AUDIO_INPUT_SRATE    "audio/samplerate"
 #define SETTINGS_AUDIO_INPUT_CHANNELS "audio/channels"
@@ -36,7 +38,6 @@
 #define SPECTRUM_MAX_FREQUENCY          5000
 
 class AudioAnalyzer;
-struct AubioResults;
 struct AubioConfig;
 struct AudioFrame;
 struct SRC_STATE_tag;
