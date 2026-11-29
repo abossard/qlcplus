@@ -2,7 +2,7 @@ include(FetchContent)
 FetchContent_Declare(
     fastmcpp
     GIT_REPOSITORY https://github.com/0xeb/fastmcpp.git
-    GIT_TAG main
+    GIT_TAG de8ad35147d2d1df36ddd55f6a7471bf98fdc2f2
 )
 set(FASTMCPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(FASTMCPP_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
