@@ -111,14 +111,17 @@ void registerVCLayoutTools(fastmcpp::tools::ToolManager &tm, Doc *doc, VCBridge 
                     geo[g] = mcp::jsonInteger(item[geoFields[g]], kMinInt, kMaxInt);
                     if (!geo[g]) geoErr = mcp::integerError(geoFields[g], kMinInt, kMaxInt);
                 }
-                const auto widgetID = item.contains("widgetID")
-                    ? mcp::jsonInteger(item["widgetID"], 0, mcp::kMaxId) : std::nullopt;
-                const auto newParentID = item.contains("newParentID")
-                    ? mcp::jsonInteger(item["newParentID"], 0, mcp::kMaxId) : std::nullopt;
-                if (!item.contains("widgetID")) geoErr = "widgetID is required";
-                else if (!item.contains("newParentID")) geoErr = "newParentID is required";
-                else if (!widgetID) geoErr = mcp::integerError("widgetID", 0, mcp::kMaxId);
-                else if (!newParentID) geoErr = mcp::integerError("newParentID", 0, mcp::kMaxId);
+                if (!item.contains("widgetID") || !item.contains("newParentID"))
+                {
+                    results.push_back(mcp::itemError(i, "widgetID and newParentID are required"));
+                    continue;
+                }
+                const auto widgetID = mcp::jsonInteger(item["widgetID"], 0, mcp::kMaxId);
+                const auto newParentID = mcp::jsonInteger(item["newParentID"], 0, mcp::kMaxId);
+                if (!widgetID)
+                    geoErr = mcp::integerError("widgetID", 0, mcp::kMaxId);
+                else if (!newParentID)
+                    geoErr = mcp::integerError("newParentID", 0, mcp::kMaxId);
                 if (!geoErr.empty()) { results.push_back(mcp::itemError(i, geoErr)); continue; }
 
                 const int wid = int(*widgetID);
