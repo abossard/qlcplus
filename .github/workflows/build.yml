@@ -419,6 +419,7 @@ jobs:
         shell: msys2 {0}
         run: |
           cp /ucrt64/bin/libusb-1.0.dll /mingw64/bin/
+          cp /ucrt64/lib/pkgconfig/libusb-1.0.pc /mingw64/lib/pkgconfig/
           echo "PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig:${PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
           PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig pkg-config --modversion libusb-1.0
 
