@@ -190,6 +190,7 @@ private slots:
     void nestedShowLevelAndDominance();
     void laterClipTakesOverTheNestedShow_data();
     void laterClipTakesOverTheNestedShow();
+    void dominantDeckDrivesOverlappingNestedShow();
     void masterIntensityScalesEveryTrack_data();
     void masterIntensityScalesEveryTrack();
     void nonDominantShowReplaysNoCommands_data();

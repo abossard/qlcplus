@@ -429,14 +429,39 @@ void registerVCLayoutTools(fastmcpp::tools::ToolManager &tm, Doc *doc, VCBridge 
                 return layoutResult(result.geometries, {}, algorithm, result.applied).dump();
             }
 
+            const int64_t max = std::numeric_limits<int>::max();
+            const auto columns = mcp::jsonInteger(args.value("columns", Json(0)), 0, max);
+            const auto padding = mcp::jsonInteger(args.value("pad", Json(5)), 0, max);
+            const auto framePadding = mcp::jsonInteger(args.value("framePad", Json(10)), 0, max);
+            const auto buttonWidth = mcp::jsonInteger(args.value("buttonWidth", Json(100)), 1, max);
+            const auto buttonHeight = mcp::jsonInteger(args.value("buttonHeight", Json(60)), 1, max);
+            const auto sliderWidth = mcp::jsonInteger(args.value("sliderWidth", Json(60)), 1, max);
+            const auto sliderHeight = mcp::jsonInteger(args.value("sliderHeight", Json(200)), 1, max);
+            if (!columns || !padding || !framePadding || !buttonWidth || !buttonHeight ||
+                !sliderWidth || !sliderHeight)
+            {
+                return Json({{"error", "Reflow dimensions must be bounded integers: widths and heights "
+                                      "must be positive; columns and padding must be nonnegative"}}).dump();
+            }
+            if (*buttonWidth + *padding > max || *sliderWidth + *padding > max)
+                return Json({{"error", "Reflow width and padding overflow the supported geometry range"}}).dump();
+            if (args.contains("dryRun") && !args.at("dryRun").is_boolean())
+                return Json({{"error", "dryRun must be a boolean"}}).dump();
+            if (args.contains("frameID") &&
+                !mcp::jsonInteger(args.at("frameID"), 0, mcp::kMaxId))
+                return Json({{"error", "frameID must be a valid widget ID"}}).dump();
+            if (args.contains("pageIndex") &&
+                !mcp::jsonInteger(args.at("pageIndex"), 0, mcp::kMaxId))
+                return Json({{"error", "pageIndex must be a nonnegative page index"}}).dump();
+
             VCBridge::ReflowOptions opts;
-            opts.columns = args.value("columns", 0);
-            opts.pad = args.value("pad", 5);
-            opts.framePad = args.value("framePad", 10);
-            opts.defaultButtonWidth = args.value("buttonWidth", 100);
-            opts.defaultButtonHeight = args.value("buttonHeight", 60);
-            opts.defaultSliderWidth = args.value("sliderWidth", 60);
-            opts.defaultSliderHeight = args.value("sliderHeight", 200);
+            opts.columns = int(*columns);
+            opts.pad = int(*padding);
+            opts.framePad = int(*framePadding);
+            opts.defaultButtonWidth = int(*buttonWidth);
+            opts.defaultButtonHeight = int(*buttonHeight);
+            opts.defaultSliderWidth = int(*sliderWidth);
+            opts.defaultSliderHeight = int(*sliderHeight);
             opts.gridSize = vcBridge->snappingSize();
 
             VCBridge::WidgetSnapshot snap;

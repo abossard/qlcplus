@@ -265,16 +265,46 @@ void ShowClipDriver::drive(quint32 elapsedTime, quint32 elapsedBeats, int bpm, c
             continue;
         }
 
-        // of the clips active now, the one that starts last drives
+        // Ordinary overlapping clips use the latest start. Recorder-produced
+        // nested Shows also carry explicit deck dominance, which wins here.
         const quint32 clock = drive.function->tempoType() == Function::Time ? elapsedTime : elapsedBeats;
         int latest = -1;
+        int fallback = -1;
+        int dominant = -1;
+        bool hasExplicitDominance = false;
         for (int i = 0; i < drive.clips.count(); i++)
         {
             const ShowFunction *clip = drive.clips.at(i).clip;
-            if (clip->startTime() <= clock && clock < clip->endTime(m_doc, m_show->timeDivisionBPM()) &&
-                (latest < 0 || clip->startTime() >= drive.clips.at(latest).clip->startTime()))
+            if (clip->startTime() > clock ||
+                clock >= clip->endTime(m_doc, m_show->timeDivisionBPM()))
+                continue;
+
+            if (latest < 0 ||
+                clip->startTime() >= drive.clips.at(latest).clip->startTime())
                 latest = i;
+
+            const Clip &candidate = drive.clips.at(i);
+            if (drive.nested == nullptr || candidate.automation.dominance().isEmpty())
+                continue;
+
+            hasExplicitDominance = true;
+            const auto lowerDeck = [&drive](int current, int next) {
+                if (current < 0)
+                    return true;
+                const Clip &from = drive.clips.at(current);
+                const Clip &to = drive.clips.at(next);
+                if (from.trackId != to.trackId)
+                    return to.trackId < from.trackId;
+                return to.clip->startTime() >= from.clip->startTime();
+            };
+            if (lowerDeck(fallback, i))
+                fallback = i;
+            const quint32 at = clock - clip->startTime();
+            if (candidate.automation.dominantAt(at) && lowerDeck(dominant, i))
+                dominant = i;
         }
+        if (hasExplicitDominance)
+            latest = dominant >= 0 ? dominant : fallback;
         if (latest >= 0)
             drive.driving = latest;
         drive.owned = drive.function->stopped() == false && drive.function->hasSource(parent());

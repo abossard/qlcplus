@@ -107,8 +107,11 @@ public:
     void setReadOnly(bool readOnly);
 
     /** Set the ID of the Show Function to edit. Rejected, changing nothing,
-     *  while a recording take is bound to another Show */
+     *  while read-only or a recording take is bound to another Show */
     void setCurrentShowID(int currentShowID);
+
+    /** Select a Show resolved by DJ Perform, bypassing manual selection gates */
+    void setPerformShowID(int currentShowID);
 
     /** Return the name of the Show Function being edited */
     QString showName() const;
@@ -184,7 +187,7 @@ private:
     bool m_isPaused;
     bool m_pausing = false;
 
-    /** setCurrentShowID() without the recorder's selection gate */
+    /** Show selection without manual or recorder selection gates */
     void selectShow(int showId);
 
     /** A reference to the Show Function being edited */

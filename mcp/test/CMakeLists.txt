@@ -2,6 +2,35 @@ add_executable(mcp_idempotency_test WIN32
     idempotency_test.cpp idempotency_test.h
 )
 
+add_executable(mcp_server_security_test WIN32
+    mcp_server_security_test.cpp mcp_server_security_test.h
+    mcp_server_security_stubs.cpp
+    ${CMAKE_SOURCE_DIR}/mcp/mcpserver.cpp
+    ${CMAKE_SOURCE_DIR}/mcp/mcpserver.h
+)
+
+target_include_directories(mcp_server_security_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/engine/src
+    ${CMAKE_SOURCE_DIR}/mcp
+    ${CMAKE_SOURCE_DIR}/mcp/tools
+)
+target_include_directories(mcp_server_security_test SYSTEM PRIVATE
+    "$<TARGET_PROPERTY:fastmcpp_core,INTERFACE_INCLUDE_DIRECTORIES>"
+)
+
+target_link_libraries(mcp_server_security_test PRIVATE
+    Qt${QT_MAJOR_VERSION}::Core
+    Qt${QT_MAJOR_VERSION}::Network
+    Qt${QT_MAJOR_VERSION}::Test
+    fastmcpp_core
+    qlcplusengine
+    nlohmann_json::nlohmann_json
+)
+
+add_test(NAME mcp_server_security_test COMMAND mcp_server_security_test)
+set_tests_properties(mcp_server_security_test PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 target_include_directories(mcp_idempotency_test PRIVATE
     ${CMAKE_SOURCE_DIR}/plugins/interfaces
     ${CMAKE_SOURCE_DIR}/engine/src

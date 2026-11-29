@@ -270,6 +270,7 @@ public:
 
     QQuickView *view() { return &m_view; }
     VirtualConsole *vc() { return &m_vc; }
+    Tardis *tardis() { return m_tardis.get(); }
 
 private:
     QQuickView m_view;
@@ -14498,6 +14499,74 @@ void ShowCommandRecorder_Test::liveFreezeSameValueIntent_survivesReplayStop()
     QVERIFY(doc.inputOutputMap()->isFrozen());
 }
 
+void ShowCommandRecorder_Test::liveGlobalLatchIntent_survivesUnselectedReplayStop_data()
+{
+    QTest::addColumn<QString>("action");
+    QTest::addColumn<bool>("selectedOther");
+    QTest::newRow("Freeze, another Show selected") << QStringLiteral("freeze") << true;
+    QTest::newRow("Freeze, no Show selected") << QStringLiteral("freeze") << false;
+    QTest::newRow("Blackout, another Show selected") << QStringLiteral("blackout") << true;
+    QTest::newRow("Blackout, no Show selected") << QStringLiteral("blackout") << false;
+}
+
+void ShowCommandRecorder_Test::liveGlobalLatchIntent_survivesUnselectedReplayStop()
+{
+    QFETCH(QString, action);
+    QFETCH(bool, selectedOther);
+
+    Doc doc(nullptr, 1);
+    UiFixture ui(&doc);
+    ShowCommandRecorder recorder(&doc);
+    recorder.setVirtualConsole(ui.vc());
+    Show *show = new Show(&doc);
+    Show *other = new Show(&doc);
+    QVERIFY(doc.addFunction(show));
+    QVERIFY(doc.addFunction(other));
+    recorder.setResolvedShow(show->id());
+    show->setSyncSource(ShowRunner::External);
+
+    VCBridgeV5 bridge(&doc, ui.vc());
+    const int frame = addFrame(bridge, 0, QRect(0, 0, 600, 300),
+                               QStringLiteral("Unselected global intent"), false);
+    auto *button = qobject_cast<VCButton *>(ui.vc()->widget(
+        bridge.addButton(frame, QRect(10, 10, 80, 48), Function::invalidId(),
+                         QStringLiteral("Latch"), action)));
+    QVERIFY(button);
+
+    QVERIFY(recorder.setRecording(true));
+    show->setExternalElapsedTime(1000);
+    button->requestUserStateChange(true);
+    tickAndDeliver(&doc, 2);
+    QVERIFY(recorder.setRecording(false));
+
+    const bool freeze = action == QLatin1String("freeze");
+    if (freeze)
+        doc.inputOutputMap()->setFrozen(false);
+    else
+        doc.inputOutputMap()->setBlackout(false);
+    playExternalFromZero(show, &doc);
+    for (quint32 elapsed = show->elapsed(); elapsed < 1001; ++elapsed)
+    {
+        show->setExternalElapsedTime(elapsed + 1);
+        tickAndDeliver(&doc, 1);
+    }
+    QCOMPARE(freeze ? doc.inputOutputMap()->isFrozen() : doc.inputOutputMap()->blackout(), true);
+
+    recorder.setResolvedShow(selectedOther ? other->id() : ShowCommand::InvalidId);
+    ShowControlRequest live;
+    live.control = button;
+    live.input.role = freeze ? ShowControlRole::FreezeButton : ShowControlRole::BlackoutButton;
+    live.input.action = ShowCommandAction::SetButtonState;
+    live.input.on = true;
+    live.input.origin = ShowCommandOrigin::Keyboard;
+    recorder.requestUserControl(live);
+    tickAndDeliver(&doc, 2);
+
+    show->stop(FunctionParent::master());
+    tickAndDeliver(&doc, 3);
+    QCOMPARE(freeze ? doc.inputOutputMap()->isFrozen() : doc.inputOutputMap()->blackout(), true);
+}
+
 void ShowCommandRecorder_Test::editingActiveReplayFreezeHold_releasesImmediately()
 {
     Doc doc(nullptr, 1);
@@ -18350,6 +18419,50 @@ void ShowCommandRecorder_Test::appPerform_selectionOfTheResolvedShowPassesTheGat
     rig.recorder->setRecording(false);
 }
 
+void ShowCommandRecorder_Test::readOnlyShowSelection_usesForcedPerformPath()
+{
+    Doc doc(nullptr, 1);
+    QQuickView view;
+    ShowManager manager(&view, &doc);
+    Show *a = new Show(&doc);
+    Show *b = new Show(&doc);
+    QVERIFY(doc.addFunction(a));
+    QVERIFY(doc.addFunction(b));
+
+    manager.setCurrentShowID(int(a->id()));
+    manager.setReadOnly(true);
+    manager.setCurrentShowID(int(b->id()));
+    QCOMPARE(manager.currentShowID(), int(a->id()));
+
+    manager.setPerformShowID(int(b->id()));
+    QCOMPARE(manager.currentShowID(), int(b->id()));
+}
+
+void ShowCommandRecorder_Test::audioSourceUndo_keepsHistoryWhenRunning()
+{
+    Doc doc(nullptr, 1);
+    UiFixture ui(&doc);
+    Audio *audio = new Audio(&doc);
+    QVERIFY(doc.addFunction(audio));
+    const QString oldSource = QStringLiteral("/music/old-source.wav");
+    QVERIFY(audio->setSourceFileName(oldSource));
+
+    TardisAction action{};
+    action.m_action = Tardis::AudioSetSource;
+    action.m_objID = audio->id();
+    action.m_oldValue = oldSource;
+    action.m_newValue = QStringLiteral("/music/new-source.wav");
+    Tardis *tardis = ui.tardis();
+
+    audio->start(doc.masterTimer(), FunctionParent::master());
+    QVERIFY(audio->isRunning() || doc.masterTimer()->isStartQueued(audio));
+    const int result = tardis->processAction(action, true);
+
+    QCOMPARE(result, -1);
+    QCOMPARE(audio->getSourceFileName(), oldSource);
+    QVERIFY(audio->stopAndWait());
+}
+
 void ShowCommandRecorder_Test::appPerformEnd_selectionResolvesAgain_data()
 {
     QTest::addColumn<bool>("gap");      // Perform resolved nothing last
@@ -18391,9 +18504,8 @@ void ShowCommandRecorder_Test::appPerformEnd_selectionResolvesAgain()
         QCOMPARE(rig.recorder->phaseValue(), int(rec ? ShowRecordPhase::Armed : ShowRecordPhase::Off));
         QCOMPARE(rig.recorder->editBlockedReason(), ShowCommandRecorder::tr("Perform resolves no Show yet"));
     }
-    // while Perform is engaged a selection resolves nothing, and a bound take refuses another Show
-    const bool refused = rec && !gap && selected != a;
-    Show *shown = refused ? a : selected;
+    // while Perform is engaged, ordinary selection resolves nothing even with REC off
+    Show *shown = a;
     rig.manager->setCurrentShowID(int(selected->id()));
     QCOMPARE(rig.manager->currentShowID(), int(shown->id()));
     QCOMPARE(rig.recorder->boundShowId(), rec && !gap ? a->id() : quint32(Function::invalidId()));
@@ -22806,11 +22918,29 @@ QAccessibleInterface *findAccessible(QAccessibleInterface *root,
     return nullptr;
 }
 
+QString accessibleIdentifier(QAccessibleInterface *item)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    return item->text(QAccessible::Identifier);
+#else
+    Q_UNUSED(item)
+    QTest::qSkip("This Qt version does not expose QML Accessible.id", __FILE__, __LINE__);
+    return QString();
+#endif
+}
+
 QAccessibleInterface *accessibleById(QWindow *window, const QString &id)
 {
+#if QT_VERSION < QT_VERSION_CHECK(6, 9, 0)
+    Q_UNUSED(window)
+    Q_UNUSED(id)
+    QTest::qSkip("This Qt version does not expose QML Accessible.id", __FILE__, __LINE__);
+    return nullptr;
+#else
     return findAccessible(QAccessible::queryAccessibleInterface(window), [&id](QAccessibleInterface *i) {
-        return i->text(QAccessible::Identifier) == id;
+        return accessibleIdentifier(i) == id;
     });
+#endif
 }
 
 QAccessibleInterface *accessibleByName(QWindow *window, QAccessible::Role role, const QString &name)
@@ -22961,7 +23091,7 @@ void ShowCommandRecorder_Test::accessibleVcControls_actAsUserInput()
     }
     else
     {
-        QCOMPARE(iface->text(QAccessible::Identifier), QStringLiteral("vcButton-%1").arg(button->id()));
+        QCOMPARE(accessibleIdentifier(iface), QStringLiteral("vcButton-%1").arg(button->id()));
         QCOMPARE(iface->state().checkable, control == QLatin1String("toggle"));
         QVERIFY(!iface->state().checked);
     }
@@ -25236,7 +25366,8 @@ void ShowCommandRecorder_Test::accessibleRecordings_rowsTabsAndGroupActions()
     QVERIFY2(status->text(QAccessible::Name).startsWith(QLatin1String("REC: ")), qPrintable(status->text(QAccessible::Name)));
     QTRY_VERIFY(events->count() > 0);
     QAccessibleInterface *eventRow = findAccessible(QAccessible::queryAccessibleInterface(window), [](QAccessibleInterface *i) {
-        return i->role() == QAccessible::ListItem && i->text(QAccessible::Identifier).startsWith(QLatin1String("debugEvent-"));
+        return i->role() == QAccessible::ListItem &&
+                accessibleIdentifier(i).startsWith(QLatin1String("debugEvent-"));
     });
     QVERIFY2(eventRow, "the observed events are not accessible");
     QVERIFY(!eventRow->text(QAccessible::Name).isEmpty());
@@ -25333,7 +25464,7 @@ void ShowCommandRecorder_Test::accessibleFunctionList_activatesLikeDoubleClick()
     QVERIFY(row->state().selectable);
     QVERIFY(!row->state().selected);
     if (!folder)
-        QCOMPARE(row->text(QAccessible::Identifier), QStringLiteral("function-%1").arg(show->id()));
+        QCOMPARE(accessibleIdentifier(row), QStringLiteral("function-%1").arg(show->id()));
 
     // select then open, the handlers of a double click
     QVERIFY(performAccessibleAction(row, QAccessibleActionInterface::pressAction()));
@@ -29916,7 +30047,7 @@ void ShowCommandRecorder_Test::recordingLanes_expandedRowsShowEveryGroup()
     {
         QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(item);
         QVERIFY(iface);
-        shown.append(iface->text(QAccessible::Identifier));
+        shown.append(accessibleIdentifier(iface));
     }
     std::sort(shown.begin(), shown.end());
     QCOMPARE(shown, expected);

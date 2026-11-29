@@ -46,6 +46,7 @@ private slots:
     void speedDialFunctionInfo_defaults();
     void fontConfig_setAndRead();
     void xyPadPresetInfo_defaults();
+    void authoringReadRow_defaultConstructs();
     void authoringMethods_defaultUnsupportedBridge();
     void authoringContracts_closedDefaults();
 };

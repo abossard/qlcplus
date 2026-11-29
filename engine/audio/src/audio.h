@@ -130,6 +130,7 @@ protected slots:
 private:
     friend class ShowRunner;
     void stopOutput();
+    void stopRenderer();
 
     /** Instance of an AudioDecoder to perform actual audio decoding */
     AudioDecoder *m_decoder;

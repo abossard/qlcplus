@@ -176,8 +176,8 @@ ShowCommandRecorder::ShowCommandRecorder(Doc *doc, QObject *parent)
     {
         // the Shows go with the workspace: what they replayed is neither released nor restored
         m_timeline.clear();
-        m_userFreezeIntent.clear();
-        m_userBlackoutIntent.clear();
+        m_userFreezeIntent.reset();
+        m_userBlackoutIntent.reset();
         m_replayFreezeHolds.clear();
         m_replayFlashButtons.clear();
         m_replaySliderFlashes.clear();
@@ -860,16 +860,14 @@ void ShowCommandRecorder::drainUserRequests()
                     fact.superseded = true;
         if (input.action == ShowCommandAction::SetButtonState)
         {
-            const quint32 intentShowId = request.authoredShowId != ShowCommand::InvalidId
-                                           ? request.authoredShowId : trackedShowId();
             if (QSet<quint32> *holds = userHolds(input.role))
             {
                 setHeld(holds, request.control->id(), input.on);
             }
-            else if (input.role == ShowControlRole::FreezeButton && intentShowId != ShowCommand::InvalidId)
-                m_userFreezeIntent.insert(intentShowId, input.on);
-            else if (input.role == ShowControlRole::BlackoutButton && intentShowId != ShowCommand::InvalidId)
-                m_userBlackoutIntent.insert(intentShowId, input.on);
+            else if (input.role == ShowControlRole::FreezeButton)
+                m_userFreezeIntent = input.on;
+            else if (input.role == ShowControlRole::BlackoutButton)
+                m_userBlackoutIntent = input.on;
         }
         if (request.cause.generation != 0)
             traceRequest(request, Phase::Execute, receipt.unchanged ? Outcome::Skipped
@@ -967,8 +965,6 @@ void ShowCommandRecorder::slotFunctionRemoved(quint32 id)
     if (attached)
         releaseReplayOwned(id);
     forgetTimeline(id);
-    m_userFreezeIntent.remove(id);
-    m_userBlackoutIntent.remove(id);
     if (m_hostCursorShowId == id)
         m_hostCursorShowId = ShowCommand::InvalidId;
     // accepted input goes with the Show that owned it, and so does its take
@@ -2750,8 +2746,6 @@ void ShowCommandRecorder::slotTimelineReset()
     Show *show = qobject_cast<Show *>(sender());
     if (show == nullptr)
         return;
-    m_userFreezeIntent.remove(show->id());
-    m_userBlackoutIntent.remove(show->id());
     forgetTimeline(show->id());
 }
 
@@ -2792,10 +2786,8 @@ void ShowCommandRecorder::releaseReplayOwned(quint32 showId)
     state.sliderFlash = m_replaySliderFlashes.value(showId);
     state.user = {m_userFreezeHolds, m_userFlashHolds, m_userSliderFlashHolds};
     state.elsewhere = replayHoldsOfOthers(showId);
-    if (m_userFreezeIntent.contains(showId))
-        state.freezeIntent = m_userFreezeIntent.value(showId);
-    if (m_userBlackoutIntent.contains(showId))
-        state.blackoutIntent = m_userBlackoutIntent.value(showId);
+    state.freezeIntent = m_userFreezeIntent;
+    state.blackoutIntent = m_userBlackoutIntent;
     for (const TimelineFact &fact : std::as_const(m_timeline))
     {
         if (fact.showId != showId || !(fact.owner == state.owner))
@@ -2803,8 +2795,10 @@ void ShowCommandRecorder::releaseReplayOwned(quint32 showId)
         ShowControlAction::Restoration effect;
         effect.control = fact.control;
         effect.owner = fact.owner;
+        effect.before = fact.nativeBefore;
         effect.after = fact.nativeAfter;
         effect.releaseOwner = !fact.ownerBefore;
+        effect.superseded = fact.superseded;
         state.effects.append(effect);
     }
     const auto retained = ShowControlAction::stop(m_doc, m_vc, state);
@@ -3373,9 +3367,9 @@ bool ShowCommandRecorder::continueControlRun(ControlRun &run)
         if (cmd.action == ShowCommandAction::SetButtonState)
         {
             if (cmd.role == ShowControlRole::FreezeButton)
-                m_userFreezeIntent.remove(run.show->id());
+                m_userFreezeIntent.reset();
             else if (cmd.role == ShowControlRole::BlackoutButton)
-                m_userBlackoutIntent.remove(run.show->id());
+                m_userBlackoutIntent.reset();
             else if (QSet<QUuid> *holds = replayHolds(run.show->id(), cmd.role))
                 setHeld(holds, cmd.controlId, cmd.on);
         }

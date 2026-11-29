@@ -5421,6 +5421,27 @@ void ShowRunner_Test::laterClipTakesOverTheNestedShow()
     stopAndSettle(doc, n.set);
 }
 
+void ShowRunner_Test::dominantDeckDrivesOverlappingNestedShow()
+{
+    Doc doc(nullptr);
+    NestedSet n = makeNestedSet(doc);
+    Track *second = new Track(Function::invalidId());
+    n.set->addTrack(second);
+    addClip(n.set, n.track, n.song->id(), 0, 10000,
+            clipAutomation({clipSegment(0, 10000, 1.0)}, {},
+                           {clipStep(0, true)}));
+    addClip(n.set, second, n.song->id(), 1000, 4000,
+            clipAutomation({clipSegment(0, 50000, 1.0)}, {},
+                           {clipStep(0, false)}));
+
+    playExternal(doc, n.set, {1500});
+
+    QCOMPARE(n.song->externalElapsedTime(), 11500u);
+    QVERIFY(n.song->isDominant());
+
+    stopAndSettle(doc, n.set);
+}
+
 void ShowRunner_Test::masterIntensityScalesEveryTrack_data()
 {
     QTest::addColumn<qreal>("master");

@@ -970,7 +970,7 @@ ShowControlAction::State ShowControlAction::observe(VCWidget *control)
         state.role = ShowControlRole::AnimationFader;
         const auto native = configuration(animation->m_doc, animation);
         state.binding.insert(QStringLiteral("function"), native.functionId);
-        state.lifetimes.append(native.functionLifetime);
+        state.lifetimes.append(QPointer<QObject>(native.functionLifetime.data()));
         state.choice = animation->activePresetId();
         state.choiceLifetime = state.choice >= 0 ? animation->findControl(quint8(state.choice)) : nullptr;
         if (const auto *preset = animation->findControl(quint8(state.choice)); state.choice >= 0 && preset != nullptr)
@@ -1393,8 +1393,8 @@ ShowControlAction::Holds ShowControlAction::stop(Doc *doc, VirtualConsole *vc, c
         auto *button = qobject_cast<VCButton *>(control);
         if (button != nullptr)
         {
-            touchedFreeze |= button->actionType() == VCButton::Freeze;
-            touchedBlackout |= button->actionType() == VCButton::Blackout;
+            touchedFreeze |= !effect.superseded && button->actionType() == VCButton::Freeze;
+            touchedBlackout |= !effect.superseded && button->actionType() == VCButton::Blackout;
         }
         if (!effect.releaseOwner || released.contains(control))
             continue;

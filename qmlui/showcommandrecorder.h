@@ -29,6 +29,7 @@
 #include <QPointF>
 #include <climits>
 #include <functional>
+#include <optional>
 
 #include "showcommandtrack.h"
 #include "showcontrolaction.h"
@@ -714,9 +715,9 @@ private:
     QSet<quint32> m_userFlashHolds;
     /** User-owned slider flash holds currently active. */
     QSet<quint32> m_userSliderFlashHolds;
-    /** User-owned global latch intent that stays authoritative until next recorded change. */
-    QHash<quint32, bool> m_userFreezeIntent;
-    QHash<quint32, bool> m_userBlackoutIntent;
+    /** User-owned global latch intent that stays authoritative until the next recorded change. */
+    std::optional<bool> m_userFreezeIntent;
+    std::optional<bool> m_userBlackoutIntent;
     void rememberEventIds(const Show *show);
     int m_editSerial = 0;
 

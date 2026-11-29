@@ -323,6 +323,12 @@ void VCBridgeStructs_Test::xyPadPresetInfo_defaults()
     QCOMPARE(info.functionID, (quint32)-1);
 }
 
+void VCBridgeStructs_Test::authoringReadRow_defaultConstructs()
+{
+    VCBridge::AuthoringReadRow row;
+    QVERIFY(std::holds_alternative<VCBridge::AuthoringReadRow::SetupPageRow>(row.row));
+}
+
 void VCBridgeStructs_Test::authoringMethods_defaultUnsupportedBridge()
 {
     MinimalVCBridge bridge;

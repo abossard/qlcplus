@@ -161,4 +161,22 @@ void McpReflowColumnTest::columnDetection()
     QCOMPARE(actualColumns, expectedColumns);
 }
 
+void McpReflowColumnTest::invalidFlowDimensionsDoNotDivideByZero()
+{
+    WidgetSnapshot frame;
+    frame.geometry = QRect(0, 0, 200, 200);
+    WidgetSnapshot button;
+    button.id = 1;
+    button.type = 1;
+    button.geometry = QRect(0, 0, 80, 40);
+    frame.children.append(button);
+
+    ReflowOptions opts;
+    opts.defaultButtonWidth = -5;
+    opts.pad = 5;
+
+    VCBridge::reflowChildren(frame, opts);
+    QCOMPARE(frame.children.constFirst().geometry, button.geometry);
+}
+
 QTEST_MAIN(McpReflowColumnTest)

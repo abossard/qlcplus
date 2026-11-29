@@ -405,6 +405,8 @@ private slots:
     void replayStop_preservesUnownedGlobalLatches_data();
     void replayStop_preservesUnownedGlobalLatches();
     void liveFreezeSameValueIntent_survivesReplayStop();
+    void liveGlobalLatchIntent_survivesUnselectedReplayStop_data();
+    void liveGlobalLatchIntent_survivesUnselectedReplayStop();
     void editingActiveReplayFreezeHold_releasesImmediately();
     void editingActiveReplayHoldEdits_releaseImmediately_data();
     void editingActiveReplayHoldEdits_releaseImmediately();
@@ -471,6 +473,8 @@ private slots:
     void appRecordControls_followTargetRename_data();
     void appRecordControls_followTargetRename();
     void appPerform_selectionOfTheResolvedShowPassesTheGate();
+    void readOnlyShowSelection_usesForcedPerformPath();
+    void audioSourceUndo_keepsHistoryWhenRunning();
     void appPerformEnd_selectionResolvesAgain_data();
     void appPerformEnd_selectionResolvesAgain();
     void editGate_followsPerformEngagement();

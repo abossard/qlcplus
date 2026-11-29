@@ -45,22 +45,25 @@ void AudioRenderer::setDecoder(AudioDecoder *adec)
 
 void AudioRenderer::adjustIntensity(qreal fraction)
 {
+    QMutexLocker locker(&m_controlMutex);
     m_intensity = CLAMP(fraction, 0.0, 1.0);
 }
 
 bool AudioRenderer::isLooped() const
 {
+    QMutexLocker locker(&m_controlMutex);
     return m_looped;
 }
 
 void AudioRenderer::setLooped(bool looped)
 {
+    QMutexLocker locker(&m_controlMutex);
     m_looped = looped;
 }
 
 bool AudioRenderer::isEos() const
 {
-    return m_isEos;
+    return m_isEos.load(std::memory_order_acquire);
 }
 
 bool AudioRenderer::backendDrainedAtEos() const
@@ -74,6 +77,7 @@ bool AudioRenderer::backendDrainedAtEos() const
 
 void AudioRenderer::setFadeIn(uint fadeTime)
 {
+    QMutexLocker locker(&m_controlMutex);
     m_fadeStep = 0;
     m_currentIntensity = 1.0;
 
@@ -99,6 +103,7 @@ void AudioRenderer::setFadeOut(uint fadeTime)
     quint32 sampleRate = m_adec->audioParameters().sampleRate();
     int channels = m_adec->audioParameters().channels();
     qreal stepsCount = (qreal)fadeTime * ((qreal)(sampleRate * channels) / 1000);
+    QMutexLocker locker(&m_controlMutex);
     m_fadeStep = -(m_intensity / stepsCount);
     m_currentIntensity = m_intensity;
 
@@ -110,15 +115,16 @@ void AudioRenderer::setFadeOut(uint fadeTime)
 void AudioRenderer::stop()
 {
     setUserStop(true);
-    while (this->isRunning())
-        usleep(10000);
+    requestInterruption();
+    wait();
+    QMutexLocker locker(&m_controlMutex);
     m_intensity = 1.0;
     m_currentIntensity = 1.0;
 }
 
 void AudioRenderer::setUserStop(bool stop)
 {
-    m_userStop = stop;
+    m_userStop.store(stop, std::memory_order_release);
 }
 
 
@@ -138,19 +144,28 @@ void AudioRenderer::run()
     int sampleSize = m_adec->audioParameters().sampleSize();
     if (sampleSize > 2)
         sampleSize = 2;
+    sampleSize = qMax(1, sampleSize);
 
-    while (!m_userStop)
+    while (!m_userStop.load(std::memory_order_acquire) && !isInterruptionRequested())
     {
         QMutexLocker locker(&m_mutex);
 
-        if (m_pause == false && m_isEos == false)
+        if (m_pause.load(std::memory_order_acquire) == false &&
+            m_isEos.load(std::memory_order_acquire) == false)
         {
             if (pendingAudioBytes == 0)
             {
                 audioDataRead = m_adec->read((char *)audioData, 8192);
+                if (audioDataRead < 0)
+                {
+                    m_isEos.store(true, std::memory_order_release);
+                    setUserStop(true);
+                    continue;
+                }
                 if (audioDataRead == 0)
                 {
-                    if (m_looped)
+                    const bool looped = isLooped();
+                    if (looped)
                     {
                         m_adec->seek(0);
                         continue;
@@ -170,7 +185,7 @@ void AudioRenderer::run()
 #ifdef AUDIO_DEBUG
                             qDebug() << "[AudioRenderer] backend drained, setting EOS";
 #endif
-                            m_isEos = true;
+                            m_isEos.store(true, std::memory_order_release);
                         }
                         else
                         {
@@ -183,63 +198,66 @@ void AudioRenderer::run()
                         }
                     }
                 }
-                if (m_intensity != 1.0 || m_fadeStep != 0)
                 {
-
-                    for (int i = 0; i < audioDataRead; i+=sampleSize)
+                    QMutexLocker control(&m_controlMutex);
+                    if (m_intensity != 1.0 || m_fadeStep != 0)
                     {
-                        qreal scaleFactor = m_intensity;
-                        if (m_fadeStep != 0)
+                        for (int i = 0; i + sampleSize <= audioDataRead; i += sampleSize)
                         {
-                            m_currentIntensity += m_fadeStep;
-                            scaleFactor = m_currentIntensity;
-                            if ((m_fadeStep > 0 && m_currentIntensity >= m_intensity) ||
-                                (m_fadeStep < 0 && m_currentIntensity <= 0))
+                            qreal scaleFactor = m_intensity;
+                            if (m_fadeStep != 0)
+                            {
+                                m_currentIntensity += m_fadeStep;
+                                scaleFactor = m_currentIntensity;
+                                if ((m_fadeStep > 0 && m_currentIntensity >= m_intensity) ||
+                                    (m_fadeStep < 0 && m_currentIntensity <= 0))
                                     m_fadeStep = 0;
+                            }
+                            if (sampleSize >= 2)
+                            {
+                                short sample = ((short)audioData[i + 1] << 8) + (short)audioData[i];
+                                sample *= scaleFactor;
+                                audioData[i + 1] = (sample >> 8) & 0x00FF;
+                                audioData[i] = sample & 0x00FF;
+                            }
+                            else
+                                audioData[i] = (unsigned char)((char)audioData[i] * scaleFactor);
                         }
-                        if (sampleSize >= 2)
-                        {
-                            short sample = ((short)audioData[i+1] << 8) + (short)audioData[i];
-                            sample *= scaleFactor;
-                            audioData[i+1] = (sample >> 8) & 0x00FF;
-                            audioData[i] = sample & 0x00FF;
-                        }
-                        /*
-                        else if (sampleSize == 3)
-                        {
-                            long sample = ((long)audioData[i+2] << 16) + ((long)audioData[i+1] << 8) + (short)audioData[i];
-                            sample *= scaleFactor;
-                            audioData[i+2] = (sample >> 16) & 0x000000FF;
-                            audioData[i+1] = (sample >> 8) & 0x000000FF;
-                            audioData[i] = sample & 0x000000FF;
-                        }
-                        else if (sampleSize == 4)
-                        {
-                            long sample = ((long)audioData[i+3] << 24) + ((long)audioData[i+2] << 16) +
-                                          ((long)audioData[i+1] << 8) + (short)audioData[i];
-                            sample *= scaleFactor;
-                            audioData[i+3] = (sample >> 24) & 0x000000FF;
-                            audioData[i+2] = (sample >> 16) & 0x000000FF;
-                            audioData[i+1] = (sample >> 8) & 0x000000FF;
-                            audioData[i] = sample & 0x000000FF;
-                        }
-                        */
-                        else // this can be PCM_S8 or unknown. In any case perform byte per byte scaling
-                            audioData[i] = (unsigned char)((char)audioData[i] * scaleFactor);
                     }
                 }
                 audioDataWritten = writeAudio(audioData, audioDataRead);
+                if (audioDataWritten < 0)
+                {
+                    pendingAudioBytes = 0;
+                    m_isEos.store(true, std::memory_order_release);
+                    setUserStop(true);
+                    continue;
+                }
+                audioDataWritten = qMin(audioDataWritten, audioDataRead);
                 if (audioDataWritten < audioDataRead)
                 {
                     pendingAudioBytes = audioDataRead - audioDataWritten;
                     usleep(15000);
                 }
-                if (m_currentIntensity <= 0)
+                bool fadedOut = false;
+                {
+                    QMutexLocker control(&m_controlMutex);
+                    fadedOut = m_currentIntensity <= 0;
+                }
+                if (fadedOut)
                     setUserStop(true);
             }
             else
             {
                 audioDataWritten = writeAudio(audioData + (audioDataRead - pendingAudioBytes), pendingAudioBytes);
+                if (audioDataWritten < 0)
+                {
+                    pendingAudioBytes = 0;
+                    m_isEos.store(true, std::memory_order_release);
+                    setUserStop(true);
+                    continue;
+                }
+                audioDataWritten = qMin(audioDataWritten, pendingAudioBytes);
                 pendingAudioBytes -= audioDataWritten;
                 if (audioDataWritten == 0)
                     usleep(15000);

@@ -55,8 +55,10 @@ void AudioEditor::setSourceFileName(QString sourceFileName)
     if (m_audio == nullptr || m_audio->getSourceFileName() == sourceFileName)
         return;
 
-    Tardis::instance()->enqueueAction(Tardis::AudioSetSource, m_audio->id(), m_audio->getSourceFileName(), sourceFileName);
-    m_audio->setSourceFileName(sourceFileName);
+    const QString previous = m_audio->getSourceFileName();
+    if (!m_audio->setSourceFileName(sourceFileName))
+        return;
+    Tardis::instance()->enqueueAction(Tardis::AudioSetSource, m_audio->id(), previous, sourceFileName);
     emit sourceFileNameChanged(sourceFileName);
     emit mediaInfoChanged();
     emit functionNameChanged(m_audio->name());

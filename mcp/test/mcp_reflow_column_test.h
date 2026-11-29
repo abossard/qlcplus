@@ -29,6 +29,7 @@ class McpReflowColumnTest final : public QObject
 private slots:
     void columnDetection_data();
     void columnDetection();
+    void invalidFlowDimensionsDoNotDivideByZero();
 };
 
 #endif // MCP_REFLOW_COLUMN_TEST_H

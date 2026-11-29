@@ -324,7 +324,7 @@ void App::startup()
     connect(m_vdjBridge, &VdjBridge::performReleased,
             m_showCommandRecorder, &ShowCommandRecorder::releasePerform);
     connect(m_vdjBridge, &VdjBridge::performShowSelected,
-            m_showManager, &ShowManager::setCurrentShowID);
+            m_showManager, &ShowManager::setPerformShowID);
 
     // Perform records the DJ set
     m_djSetRecorder = new DjSetRecorder(m_doc, m_vdjBridge->djFsm(), m_vdjBridge->showFactory(), this);

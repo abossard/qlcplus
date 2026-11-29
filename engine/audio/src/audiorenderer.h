@@ -22,6 +22,7 @@
 
 #include <QThread>
 #include <QMutex>
+#include <atomic>
 
 #include "audiodecoder.h"
 
@@ -129,12 +130,13 @@ public:
 
 protected:
     /** State machine variables */
-    bool m_userStop, m_pause, m_isEos;
+    std::atomic_bool m_userStop, m_pause, m_isEos;
 
 private:
     /** Local copy of the audio function intensity */
     qreal m_intensity;
     qreal m_currentIntensity;
+    mutable QMutex m_controlMutex;
 
 protected:
     /*!

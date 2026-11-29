@@ -518,7 +518,7 @@ Rectangle
                     // --- Per-row actions ---
                     Button {
                         text: "Load"
-                        enabled: model.hasShow
+                        enabled: model.hasShow && !djManager.performMode
                         implicitHeight: 26
                         onClicked: djManager.loadShow(model.filepath)
                     }

@@ -1509,8 +1509,9 @@ int Tardis::processAction(TardisAction &action, bool undo)
 
         case AudioSetSource:
         {
-            auto member = std::mem_fn(&Audio::setSourceFileName);
-            member(qobject_cast<Audio *>(m_doc->function(action.m_objID)), value->toString());
+            Audio *audio = qobject_cast<Audio *>(m_doc->function(action.m_objID));
+            if (audio == nullptr || !audio->setSourceFileName(value->toString()))
+                return -1;
         }
         break;
 

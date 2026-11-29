@@ -43,6 +43,7 @@
 
 #include "audio.h"
 #include "doc.h"
+#include "mastertimer.h"
 
 #define KXMLQLCAudioSource QStringLiteral("Source")
 #define KXMLQLCAudioDevice QStringLiteral("Device")
@@ -72,11 +73,7 @@ Audio::Audio(Doc* doc)
 
 Audio::~Audio()
 {
-    if (m_audio_out != NULL)
-    {
-        m_audio_out->stop();
-        delete m_audio_out;
-    }
+    stopRenderer();
     if (m_decoder != NULL)
         delete m_decoder;
 }
@@ -146,6 +143,12 @@ void Audio::setTotalDuration(quint32 msec)
 
 bool Audio::setSourceFileName(QString filename)
 {
+    MasterTimer *timer = m_doc->masterTimer();
+    MasterTimer::EditAdmission admission(timer, timer->beginFunctionEdit(this));
+    if (!admission)
+        return false;
+
+    stopRenderer();
     if (m_sourceFileName.isEmpty() == false)
     {
         // unload previous source
@@ -346,11 +349,7 @@ void Audio::preRun(MasterTimer* timer)
     {
         uint fadeIn = overrideFadeInSpeed() == defaultSpeed() ? fadeInSpeed() : overrideFadeInSpeed();
 
-        if (m_audio_out != NULL && m_audio_out->isRunning())
-        {
-            delete m_audio_out;
-            m_audio_out = NULL;
-        }
+        stopRenderer();
 
         m_decoder->seek(elapsed());
         AudioParameters ap = m_decoder->audioParameters();
@@ -370,7 +369,12 @@ void Audio::preRun(MasterTimer* timer)
         m_audio_out = new AudioRendererQt6(m_audioDevice, doc());
 #endif
         m_audio_out->setDecoder(m_decoder);
-        m_audio_out->initialize(ap.sampleRate(), ap.channels(), ap.format());
+        if (!m_audio_out->initialize(ap.sampleRate(), ap.channels(), ap.format()))
+        {
+            stopRenderer();
+            Function::preRun(timer);
+            return;
+        }
         m_audio_out->adjustIntensity(m_volume * getAttributeValue(Intensity));
         m_audio_out->setFadeIn(elapsed() ? 0 : fadeIn);
         m_audio_out->setLooped(runOrder() == Audio::Loop);
@@ -401,6 +405,16 @@ void Audio::stopOutput()
 {
     if (stopped())
         slotEndOfStream();
+}
+
+void Audio::stopRenderer()
+{
+    if (m_audio_out == NULL)
+        return;
+
+    m_audio_out->stop();
+    delete m_audio_out;
+    m_audio_out = NULL;
 }
 
 void Audio::write(MasterTimer* timer, QList<Universe *> universes)

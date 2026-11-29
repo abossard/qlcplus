@@ -12,3 +12,16 @@ target_include_directories(osc_audio_source_test PRIVATE
     ${CMAKE_SOURCE_DIR}/engine/audio/src
     ${CMAKE_SOURCE_DIR}/engine/src
 )
+
+add_executable(audiorenderer_test
+    audiorenderer_test.cpp audiorenderer_test.h
+)
+target_link_libraries(audiorenderer_test PRIVATE
+    qlcplusengine
+    qlcplusaudio
+    Qt${QT_MAJOR_VERSION}::Test
+)
+target_include_directories(audiorenderer_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/engine/audio/src
+)
+add_test(NAME audiorenderer_test COMMAND audiorenderer_test)

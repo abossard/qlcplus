@@ -25,6 +25,7 @@
 #include <fastmcpp/resources/manager.hpp>
 #include <fastmcpp/server/server.hpp>
 #include <fastmcpp/mcp/handler.hpp>
+#include <fastmcpp/server/host_origin_guard.hpp>
 #include <fastmcpp/server/streamable_http_server.hpp>
 
 #include <QDebug>
@@ -110,6 +111,9 @@ void McpServer::startHttp(int port)
         "qlcplus", "5.0.0", *m_server, *m_toolManager, *m_resourceManager, *m_promptManager));
     m_httpServer = std::make_unique<fastmcpp::server::StreamableHttpServerWrapper>(
         handler, "127.0.0.1", port, "/mcp");
+    fastmcpp::server::HostOriginGuardOptions guard;
+    guard.mode = fastmcpp::server::HostOriginProtectionMode::Auto;
+    m_httpServer->set_host_origin_guard(std::move(guard));
     m_httpServer->start();
     qDebug() << "[MCP] HTTP server started on http://127.0.0.1:" << port << "/mcp";
 }
