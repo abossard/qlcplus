@@ -37,9 +37,11 @@ target_link_libraries(ddp_mutex_bench PRIVATE
 add_executable(ddp_packetizer_bench packetizer_bench.cpp)
 target_link_libraries(ddp_packetizer_bench PRIVATE Qt${QT_MAJOR_VERSION}::Core)
 
-# Microbench: full send loop incl. writeDatagram on loopback.
-add_executable(ddp_wire_bench wire_bench.cpp)
-target_link_libraries(ddp_wire_bench PRIVATE
-    Qt${QT_MAJOR_VERSION}::Core
-    Qt${QT_MAJOR_VERSION}::Network
-)
+if(NOT WIN32)
+    # Microbench: full send loop incl. writeDatagram on loopback.
+    add_executable(ddp_wire_bench wire_bench.cpp)
+    target_link_libraries(ddp_wire_bench PRIVATE
+        Qt${QT_MAJOR_VERSION}::Core
+        Qt${QT_MAJOR_VERSION}::Network
+    )
+endif()

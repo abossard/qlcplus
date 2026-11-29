@@ -72,8 +72,9 @@ int main() {
         }
         double newNs = double(t.nsecsElapsed()) / FRAMES;
 
-        std::printf("Frame %5d B (%d chunks): OLD %7.0f ns  NEW %7.0f ns  speedup %.2fx  saved %.0f ns/frame\n",
-                    sz, chunks, oldNs, newNs, oldNs / newNs, oldNs - newNs);
+        std::printf("Frame %5d B (%d chunks): OLD %7.0f ns  NEW %7.0f ns  speedup %.2fx  saved %.0f ns/frame  checksum %lld\n",
+                    sz, chunks, oldNs, newNs, oldNs / newNs, oldNs - newNs,
+                    static_cast<long long>(sink));
     }
     return 0;
 }
