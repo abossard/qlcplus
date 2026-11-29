@@ -15146,9 +15146,10 @@ void ShowCommandRecorder_Test::holdPairs_showSurvivesSaveAndReload()
         {
             // the first hold, as one editor step
             QVariantList ids;
-            for (const ShowCommand &cmd : show->commandTrack().commands())
+            const QVector<ShowCommand> commands = show->commandTrack().commands();
+            for (const ShowCommand &cmd : commands)
             {
-                if (cmd.pairId != show->commandTrack().commands().first().pairId)
+                if (cmd.pairId != commands.first().pairId)
                     continue;
                 ids.append(cmd.id);
                 ShowCommandEditEntry entry;
@@ -15557,7 +15558,8 @@ void ShowCommandRecorder_Test::liveInput_doubleTapBehindAReplay()
     QVERIFY(recorder.setRecording(false));
     tickAndDeliver(&doc, 3);
     ShowCommandTrack mine;
-    for (const ShowCommand &cmd : show->commandTrack().commands())
+    const QVector<ShowCommand> commands = show->commandTrack().commands();
+    for (const ShowCommand &cmd : commands)
     {
         if (cmd.controlId == flash->recordingId())
             QVERIFY(mine.insert(cmd));
@@ -15647,7 +15649,8 @@ void ShowCommandRecorder_Test::liveInput_takeChangesWhileAReleaseWaits()
     }
     QVERIFY(recorder.setRecording(false));
     ShowCommandTrack mine;
-    for (const ShowCommand &cmd : show->commandTrack().commands())
+    const QVector<ShowCommand> commands = show->commandTrack().commands();
+    for (const ShowCommand &cmd : commands)
         if (cmd.controlId == flash->recordingId())
             QVERIFY(mine.insert(cmd));
     show->stop(FunctionParent::master());
@@ -15852,7 +15855,8 @@ void ShowCommandRecorder_Test::liveInput_touchBelongsToItsPass()
     tickAndDeliver(&doc, 3);
     const int after = slider->value();
     QStringList times;
-    for (const ShowCommand &cmd : show->commandTrack().commands())
+    const QVector<ShowCommand> commands = show->commandTrack().commands();
+    for (const ShowCommand &cmd : commands)
         times.append(QString::number(cmd.time));
 
     QVERIFY(recorder.setRecording(false));
