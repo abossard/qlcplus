@@ -16,8 +16,11 @@ foreach(audio_suite audioanalyzer audiochannel audioprofile audioconsumers)
         ../src ../audio/src ../../plugins/interfaces
     )
     target_link_libraries(${audio_suite}_test PRIVATE
-        qlcplusengine qlcplusaudio Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Qml
+        qlcplusengine Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Qml
     )
+    if(NOT WIN32)
+        target_link_libraries(${audio_suite}_test PRIVATE qlcplusaudio)
+    endif()
     set_target_properties(${audio_suite}_test PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${audio_suite}")
     add_test(NAME ${audio_suite}_test COMMAND ${audio_suite}_test)
