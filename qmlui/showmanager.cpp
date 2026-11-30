@@ -137,6 +137,11 @@ void ShowManager::setCurrentShowID(int currentShowID)
     selectShow(currentShowID);
 }
 
+void ShowManager::setPerformShowID(int currentShowID)
+{
+    selectShow(currentShowID);
+}
+
 void ShowManager::selectShow(int currentShowID)
 {
     if (m_currentShow != nullptr)

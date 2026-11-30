@@ -30,6 +30,7 @@
 #include <QList>
 #include <QMap>
 #include <algorithm>
+#include <limits>
 #include <optional>
 #include <variant>
 
@@ -1386,6 +1387,16 @@ public:
     static int reflowChildren(WidgetSnapshot &container, const ReflowOptions &opts)
     {
         int hdrH = container.showHeader ? opts.headerHeight : 0;
+
+        const bool invalidOptions = opts.columns < 0 || opts.pad < 0 || opts.framePad < 0 ||
+                                    opts.defaultButtonWidth <= 0 || opts.defaultButtonHeight <= 0 ||
+                                    opts.defaultSliderWidth <= 0 || opts.defaultSliderHeight <= 0 ||
+                                    qint64(opts.defaultButtonWidth) + opts.pad >
+                                        std::numeric_limits<int>::max() ||
+                                    qint64(opts.defaultSliderWidth) + opts.pad >
+                                        std::numeric_limits<int>::max();
+        if (invalidOptions)
+            return container.geometry.height();
 
         if (container.children.isEmpty())
             return hdrH + opts.pad;
