@@ -19,7 +19,7 @@ foreach(source IN LISTS ui_sources)
     list(APPEND test_ui_sources "${source}")
 endforeach()
 
-add_executable(${PROJECT_NAME}
+add_executable(${PROJECT_NAME} WIN32
     pageplanner_test.cpp
     pageplanner_test.h
     ../../../engine/test/common/resource_paths.h

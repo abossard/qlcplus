@@ -36,7 +36,7 @@ target_link_libraries(qmluitestlib PUBLIC
 foreach(suite IN ITEMS vcanimation vcbutton vcclock vccuelist
         vcframe vclabel vcpresets vcslider vcsoloframe vcspeeddial vcwidget
         vcxypad virtualconsole)
-    add_executable(upstream_${suite}_test
+    add_executable(upstream_${suite}_test WIN32
         ${suite}/${suite}_test.cpp ${suite}/${suite}_test.h)
     target_link_libraries(upstream_${suite}_test PRIVATE qmluitestlib)
     add_test(NAME upstream_${suite}_test COMMAND upstream_${suite}_test)

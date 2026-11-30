@@ -19,7 +19,7 @@ foreach(source IN LISTS ui_sources)
     list(APPEND test_ui_sources "${source}")
 endforeach()
 
-add_executable(${PROJECT_NAME}
+add_executable(${PROJECT_NAME} WIN32
     vcaudiotriggers_test.cpp
     vcaudiotriggers_test.h
     ${test_ui_sources}
