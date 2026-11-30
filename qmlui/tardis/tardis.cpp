@@ -51,6 +51,7 @@
 #include "universe.h"
 #include "vcframe.h"
 #include "rgbtext.h"
+#include "qlcpalette.h"
 #include "chaser.h"
 #include "scriptwrapper.h"
 #include "scene.h"
@@ -72,7 +73,8 @@ Tardis* Tardis::s_instance = nullptr;
  * redo, truncate and evict. A native step is what lies within
  * TARDIS_ACTION_INTERTIME of its newest action (a batch shares one
  * timestamp), taken from the newest end of the history down, as Undo always
- * did. A Recordings editor step is always a step of its own. */
+ * did. Actions recorded inside a TardisGroup form one step of their own,
+ * whatever their timing. A Recordings editor step is always a step of its own. */
 static bool isEditorStep(const TardisAction &action)
 {
     return action.m_action == Tardis::ShowManagerCommandEdit;
@@ -93,6 +95,8 @@ static bool waitsForPerform(const ShowManager *manager, const TardisAction &acti
 /* Within the window of newest; timestamps only grow along the history */
 static bool inWindow(const TardisAction &newest, const TardisAction &older)
 {
+    if (newest.m_group != 0 || older.m_group != 0)
+        return newest.m_group == older.m_group;
     return older.m_timestamp >= newest.m_timestamp ||
            newest.m_timestamp - older.m_timestamp <= TARDIS_ACTION_INTERTIME;
 }
@@ -175,6 +179,7 @@ void Tardis::enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant ne
     action.m_objID = objID;
     action.m_oldValue = oldVal;
     action.m_newValue = newVal;
+    action.m_group = m_activeGroup;
     {
         // enqueue the action under protection
         QMutexLocker locker(&m_queueMutex);
@@ -186,6 +191,28 @@ void Tardis::enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant ne
     // set modify flag for non-live actions
     if (action.m_action < LIVE_ACTIONS_START_CODE)
         m_doc->setModified();
+}
+
+void Tardis::enqueueDataChange(int code, quint32 objID, const QByteArray &previous)
+{
+    QByteArray current = actionToByteArray(code, objID);
+
+    if (previous.isEmpty() || current.isEmpty() || current == previous)
+        return;
+
+    enqueueAction(code, objID, previous, current);
+}
+
+void Tardis::beginGroup()
+{
+    if (m_groupDepth++ == 0)
+        m_activeGroup = ++m_lastGroup;
+}
+
+void Tardis::endGroup()
+{
+    if (m_groupDepth > 0 && --m_groupDepth == 0)
+        m_activeGroup = 0;
 }
 
 QString Tardis::actionToString(int action)
@@ -451,7 +478,10 @@ void Tardis::run()
             while (m_history.count() - 1 > m_historyIndex)
                 m_history.removeLast();
 
-            if (m_history.count() && isEditorStep(action) == false)
+            /* Removals have no new value and never chain with a previous
+             * action. Skipping them also avoids a quadratic search when a
+             * deletion records thousands of them */
+            if (m_history.count() && isEditorStep(action) == false && action.m_newValue.isValid())
             {
                 // scan the step the action joins, from its newest item, to find a match
                 for (int i = m_history.count() - 1; i >= 0; i--)
@@ -529,10 +559,20 @@ QByteArray Tardis::actionToByteArray(int code, quint32 objID, QVariant data)
         break;
         case FixtureGroupCreate:
         case FixtureGroupDelete:
+        case FixtureGroupSetData:
         {
             FixtureGroup *group = qobject_cast<FixtureGroup *>(m_doc->fixtureGroup(objID));
             if (group)
                 group->saveXML(&xmlWriter);
+        }
+        break;
+        case PaletteCreate:
+        case PaletteDelete:
+        case PaletteSetData:
+        {
+            QLCPalette *palette = m_doc->palette(objID);
+            if (palette)
+                palette->saveXML(&xmlWriter);
         }
         break;
         case FunctionCreate:
@@ -603,6 +643,11 @@ bool Tardis::processBufferedAction(int action, quint32 objID, QVariant &value)
             case FixtureCreate:
             case FixtureDelete:
             case FixtureGroupCreate:
+            case FixtureGroupDelete:
+            case FixtureGroupSetData:
+            case PaletteCreate:
+            case PaletteDelete:
+            case PaletteSetData:
             case FunctionCreate:
             case FunctionDelete:
             case ChaserAddStep:
@@ -667,6 +712,44 @@ bool Tardis::processBufferedAction(int action, quint32 objID, QVariant &value)
         case FixtureGroupCreate:
         {
             FixtureGroup::loader(xmlReader, m_doc);
+        }
+        break;
+        case FixtureGroupDelete:
+        {
+            m_fixtureManager->deleteFixtureGroups(QVariantList() << objID);
+        }
+        break;
+        case FixtureGroupSetData:
+        {
+            m_fixtureManager->restoreFixtureGroup(objID, xmlReader);
+        }
+        break;
+        case PaletteCreate:
+        {
+            QLCPalette::loader(xmlReader, m_doc);
+        }
+        break;
+        case PaletteDelete:
+        {
+            m_doc->deletePalette(objID);
+        }
+        break;
+        case PaletteSetData:
+        {
+            QLCPalette *palette = m_doc->palette(objID);
+            QLCPalette data(QLCPalette::Undefined);
+
+            if (palette == nullptr || data.loadXML(xmlReader) == false)
+                break;
+
+            palette->setName(data.name());
+            palette->setValues(data.values());
+            // the fanning properties are not saved when the type is Flat,
+            // in which case the defaults of $data apply
+            palette->setFanningType(data.fanningType());
+            palette->setFanningLayout(data.fanningLayout());
+            palette->setFanningAmount(data.fanningAmount());
+            palette->setFanningValue(data.fanningValue());
         }
         break;
         case FunctionCreate:
@@ -944,6 +1027,29 @@ int Tardis::processAction(TardisAction &action, bool undo)
                                                        modifierMap.value("channelIndex").toUInt(),
                                                        modifierMap.value("modifierName").toString());
         }
+        break;
+
+        /* ********************* Fixture group editing actions ******************** */
+        case FixtureGroupCreate:
+            processBufferedAction(undo ? FixtureGroupDelete : FixtureGroupCreate, action.m_objID, action.m_newValue);
+            return undo ? FixtureGroupDelete : FixtureGroupCreate;
+
+        case FixtureGroupDelete:
+            processBufferedAction(undo ? FixtureGroupCreate : FixtureGroupDelete, action.m_objID, action.m_oldValue);
+            return undo ? FixtureGroupCreate : FixtureGroupDelete;
+
+        /* ************************ Palette editing actions *********************** */
+        case PaletteCreate:
+            processBufferedAction(undo ? PaletteDelete : PaletteCreate, action.m_objID, action.m_newValue);
+            return undo ? PaletteDelete : PaletteCreate;
+
+        case PaletteDelete:
+            processBufferedAction(undo ? PaletteCreate : PaletteDelete, action.m_objID, action.m_oldValue);
+            return undo ? PaletteCreate : PaletteDelete;
+
+        case FixtureGroupSetData:
+        case PaletteSetData:
+            processBufferedAction(action.m_action, action.m_objID, *value);
         break;
 
         /* *********************** Function editing actions *********************** */

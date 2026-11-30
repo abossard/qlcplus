@@ -58,7 +58,6 @@ FunctionManager::FunctionManager(QQuickView *view, Doc *doc, QObject *parent)
     : QObject(parent)
     , m_view(view)
     , m_doc(doc)
-    , m_viewPosition(0)
     , m_previewEnabled(false)
     , m_scenePreviewEnabled(false)
     , m_filter(0)
@@ -922,9 +921,13 @@ void FunctionManager::deleteFunction(quint32 fid)
     if (f->isRunning())
         f->stopAndWait();
 
-    Tardis::instance()->enqueueAction(Tardis::FunctionDelete, f->id(),
-                                      Tardis::instance()->actionToByteArray(Tardis::FunctionDelete, f->id()),
-                                      QVariant());
+    TardisGroup undoStep;
+
+    /* Record the removal of every reference before the deletion itself,
+     * so that undo recreates the Function first and restores them then */
+    removeFunctionReferences(fid);
+
+    QByteArray functionData = Tardis::instance()->actionToByteArray(Tardis::FunctionDelete, fid);
 
     QString fullPath = f->name();
     QString funcPath = f->path(true);
@@ -937,16 +940,64 @@ void FunctionManager::deleteFunction(quint32 fid)
     const bool ambiguousPath = entry != nullptr && entry->data(0).value<Function *>() != f;
     {
         QScopedValueRollback<bool> deferRemoval(m_deferFunctionRemoval, true);
-        m_doc->deleteFunction(f->id());
+        m_doc->deleteFunction(fid);
     }
+
+    /* Enqueued after the deletion, to follow the actions recorded by the
+     * listeners of Doc::functionRemoved (e.g. VC Cue Lists) */
+    Tardis::instance()->enqueueAction(Tardis::FunctionDelete, fid, functionData, QVariant());
+
     if (ambiguousPath)
         updateFunctionsTree();
     else
         m_functionTree->removeItem(fullPath);
 }
 
+void FunctionManager::removeFunctionReferences(quint32 fid)
+{
+    Tardis *tardis = Tardis::instance();
+
+    for (Function *function : m_doc->functions())
+    {
+        if (function->type() == Function::ChaserType || function->type() == Function::SequenceType)
+        {
+            Chaser *chaser = qobject_cast<Chaser *>(function);
+
+            // remove from the last step, so that undo restores the indices
+            for (int i = chaser->stepsCount() - 1; i >= 0; i--)
+            {
+                if (chaser->steps().at(i).fid != fid)
+                    continue;
+
+                tardis->enqueueAction(Tardis::ChaserRemoveStep, chaser->id(),
+                                      tardis->actionToByteArray(Tardis::ChaserRemoveStep, chaser->id(), i),
+                                      QVariant());
+                chaser->removeStep(i);
+            }
+        }
+        else if (function->type() == Function::CollectionType)
+        {
+            Collection *collection = qobject_cast<Collection *>(function);
+            int index = collection->functions().indexOf(fid);
+
+            if (index != -1)
+            {
+                tardis->enqueueAction(Tardis::CollectionRemoveFunction, collection->id(),
+                                      QVariant::fromValue(UIntPair(fid, index)), QVariant());
+                collection->removeFunction(fid);
+            }
+        }
+    }
+
+    // calling setStartupFunctionID with the current startup Function unsets it
+    if (m_doc->startupFunction() == fid)
+        setStartupFunctionID(fid);
+}
+
 void FunctionManager::deleteFunctions(QVariantList IDList)
 {
+    TardisGroup undoStep;
+
     for (QVariant &fID : IDList)
     {
         Function *f = m_doc->function(fID.toInt());
@@ -1217,20 +1268,6 @@ QStringList FunctionManager::videoExtensions() const
     return Video::getVideoCapabilities();
 }
 
-void FunctionManager::setViewPosition(int viewPosition)
-{
-    if (m_viewPosition == viewPosition)
-        return;
-
-    m_viewPosition = viewPosition;
-    emit viewPositionChanged(viewPosition);
-}
-
-int FunctionManager::viewPosition() const
-{
-    return m_viewPosition;
-}
-
 /*********************************************************************
  * Folders
  *********************************************************************/
@@ -1429,6 +1466,8 @@ bool FunctionManager::createFolder(QString folderName)
 
 void FunctionManager::deleteSelectedFolders()
 {
+    TardisGroup undoStep;
+
     for (QString &path : m_selectedFolderList)
     {
         if (m_emptyFolderList.contains(path))

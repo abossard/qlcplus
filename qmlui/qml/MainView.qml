@@ -58,6 +58,12 @@ Rectangle
     }
     onWidthChanged: UISettings.sidePanelWidth = Math.min(width / 3, UISettings.bigItemHeight * 5)
 
+    Connections
+    {
+        target: qlcplus
+        function onDocumentCleared() { UIState.reset() }
+    }
+
     property bool showWizardVisible: false
     function openShowWizard() { mainView.showWizardVisible = true }
 

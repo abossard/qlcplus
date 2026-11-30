@@ -30,10 +30,32 @@ SidePanel
     expandedWidth: Math.min(UISettings.sidePanelWidth,
                            Math.max(collapseWidth + UISettings.textSizeDefault * 10,
                                     Math.min(UISettings.textSizeDefault * 17, parent.width * 0.2)))
+    stateKey: "vcRightPanel"
+
+    Component.onCompleted:
+    {
+        var state = UIState.get(stateKey, null)
+        // the widget properties belong to edit mode, which is not restored
+        if (!state || !state.source || state.source === "qrc:/VCWidgetProperties.qml")
+            return
+
+        if (state.source === "qrc:/WidgetsList.qml")
+        {
+            addWidgetButton.checked = true
+            restorePanel(state.source, state.width)
+            return
+        }
+
+        funcEditor.checked = true
+        restoreFunctionPanel(state)
+    }
+
     onContentLoaded: (item, ID) =>
     {
         if (item.functionID)
             item.functionID = ID
+        if (item.restoreScroll)
+            item.restoreScroll()
     }
 
     Rectangle
