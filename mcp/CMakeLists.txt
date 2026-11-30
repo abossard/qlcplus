@@ -21,6 +21,9 @@ FetchContent_MakeAvailable(fastmcpp)
 # Workaround: fastmcpp_core uses Winsock but doesn't link ws2_32 itself.
 if(WIN32)
     target_link_libraries(fastmcpp_core PRIVATE ws2_32)
+    if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(fastmcpp_core PRIVATE -Wa,-mbig-obj)
+    endif()
 endif()
 # Exclude fastmcpp CLI binary from ALL target (it's not needed and fails to link).
 if(TARGET fastmcpp)
