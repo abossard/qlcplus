@@ -1,3 +1,18 @@
+function(mcp_test_tools target)
+    foreach(tool IN LISTS ARGN)
+        list(APPEND sources "${CMAKE_SOURCE_DIR}/mcp/tools/${tool}.cpp")
+    endforeach()
+    target_sources(${target} PRIVATE ${sources})
+    target_include_directories(${target} PRIVATE ${CMAKE_SOURCE_DIR}/qmlui)
+    target_include_directories(${target} SYSTEM PRIVATE
+        "$<TARGET_PROPERTY:fastmcpp_core,INTERFACE_INCLUDE_DIRECTORIES>"
+    )
+    target_link_libraries(${target} PRIVATE fastmcpp_core qlcplusengine)
+    if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(${target} PRIVATE -O0)
+    endif()
+endfunction()
+
 add_executable(mcp_idempotency_test WIN32
     idempotency_test.cpp idempotency_test.h
 )
@@ -86,8 +101,10 @@ target_link_libraries(mcp_vc_tool_surface_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
+)
+mcp_test_tools(mcp_vc_tool_surface_test
+    query_tools vc_create_tools vc_update_tools vc_input_tools vc_layout_tools
 )
 
 # VC Bridge Structs tests — exercises VCBridge config structs and defaults
@@ -149,10 +166,10 @@ target_link_libraries(mcp_script_tool_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Quick
     Qt${QT_MAJOR_VERSION}::Widgets
-    qlcplusmcp
     qlcplusengine
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_script_tool_test function_tools)
 
 # RGB Transform tests — exercises RGBMatrix::applyTransforms rotation and mirroring
 add_executable(mcp_rgb_transform_test WIN32
@@ -212,9 +229,9 @@ target_link_libraries(mcp_query_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_query_tools_test query_tools channel_tools palette_tools)
 
 # VC authoring query tools tests — queryAuthoring setup and recording tool surface
 add_executable(mcp_vc_authoring_query_tools_test WIN32
@@ -235,9 +252,9 @@ target_link_libraries(mcp_vc_authoring_query_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_vc_authoring_query_tools_test query_tools)
 
 # VC authoring input tools tests — typed controls and binding authoring tool surface
 add_executable(mcp_vc_authoring_input_tools_test WIN32
@@ -258,9 +275,9 @@ target_link_libraries(mcp_vc_authoring_input_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_vc_authoring_input_tools_test vc_input_tools)
 
 # VC authoring apply tools tests — apply token update-tool surface
 add_executable(mcp_vc_authoring_apply_tools_test WIN32
@@ -281,9 +298,9 @@ target_link_libraries(mcp_vc_authoring_apply_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_vc_authoring_apply_tools_test vc_update_tools)
 
 # Reflow Column Detection tests — exercises overlap-with-tolerance column clustering
 add_executable(mcp_reflow_column_test WIN32
@@ -386,8 +403,11 @@ target_link_libraries(mcp_dispatch_smoke_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
+)
+mcp_test_tools(mcp_dispatch_smoke_test
+    query_tools function_tools io_tools channel_tools palette_tools live_tools
+    show_tools stage_tools workspace_tools input_profile_tools
 )
 
 # VCPage ExternalInputMode tests — exercises string conversion, XML round-trip, PageInfo struct
@@ -457,9 +477,9 @@ target_link_libraries(mcp_io_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_io_tools_test io_tools)
 
 # Delete Tool tests — delete_fixtures, delete_fixture_groups, vc_delete_pages
 add_executable(mcp_delete_tools_test WIN32
@@ -483,9 +503,9 @@ target_link_libraries(mcp_delete_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_delete_tools_test query_tools function_tools vc_layout_tools)
 
 # Workspace Tool tests — save/load/new project file tools over WorkspaceBridge
 add_executable(mcp_workspace_tools_test WIN32
@@ -506,9 +526,9 @@ target_link_libraries(mcp_workspace_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_workspace_tools_test workspace_tools)
 
 add_executable(mcp_stage_tools_test WIN32
     stage_tools_test.cpp stage_tools_test.h
@@ -528,9 +548,9 @@ target_link_libraries(mcp_stage_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_stage_tools_test stage_tools)
 
 add_executable(mcp_show_tools_test WIN32
     show_tools_test.cpp show_tools_test.h
@@ -550,9 +570,9 @@ target_link_libraries(mcp_show_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_show_tools_test show_tools)
 
 add_executable(mcp_live_tools_test WIN32
     live_tools_test.cpp live_tools_test.h
@@ -572,9 +592,9 @@ target_link_libraries(mcp_live_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_live_tools_test live_tools)
 
 add_executable(mcp_input_profile_tools_test WIN32
     input_profile_tools_test.cpp input_profile_tools_test.h
@@ -594,9 +614,9 @@ target_link_libraries(mcp_input_profile_tools_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusmcp
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_input_profile_tools_test input_profile_tools)
 
 # Profiling tool (timing_diagnostics) — exercises the real registration and
 # dispatch path plus field/enum validation. Compiles the tool source directly
@@ -643,10 +663,10 @@ target_link_libraries(mcp_function_authoring_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Qml
     Qt${QT_MAJOR_VERSION}::Quick
     Qt${QT_MAJOR_VERSION}::Widgets
-    qlcplusmcp
     qlcplusengine
     nlohmann_json::nlohmann_json
 )
+mcp_test_tools(mcp_function_authoring_test function_tools)
 
 option(MCP_AUTHORING_OWNER_TESTS
     "Enable MCP-owned real App/VCBridge owner harness test target"
