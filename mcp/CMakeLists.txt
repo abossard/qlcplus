@@ -68,8 +68,8 @@ if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(qlcplusmcp PRIVATE -Wa,-mbig-obj)
     if(CMAKE_BUILD_TYPE MATCHES "Release")
         # Large generated JSON registration tables exceed MinGW optimization
-        # memory limits at -O2 in GitHub's Windows runner.
-        target_compile_options(qlcplusmcp PRIVATE -O1)
+        # resource limits in GitHub's Windows runner.
+        target_compile_options(qlcplusmcp PRIVATE -O0)
     endif()
 endif()
 
