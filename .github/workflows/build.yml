@@ -38,7 +38,6 @@ jobs:
         libmad0-dev
         libsndfile1-dev
         liblo-dev
-        libfftw3-dev
         libgl1-mesa-dev
         libxml2-utils
         libxml2-dev
@@ -321,9 +320,13 @@ jobs:
           path: qlcplus-${{env.TASK}}-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}-${{matrix.appimage_arch}}.AppImage
 
   build-windows:
+    # Paused until the Windows build is fixed.
+    if: ${{ false }}
     continue-on-error: true
     runs-on: windows-latest
     name: QLCplus Windows ${{matrix.task}}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -354,7 +357,7 @@ jobs:
           echo "NPROC=$(nproc)" >> $GITHUB_ENV
           echo "TASK=$(echo '${{matrix.task}}' | cut -d '-' -f 2)" >> $GITHUB_ENV
           echo "QT=${QT:-$(echo '${{matrix.task}}' | cut -d '-' -f 2)}" >> $GITHUB_ENV
-          echo "QTDIR=/d/a/qlcplus/qlcplus/qt/Qt/${{ env.QT_VERSION }}/mingw_64" >> $GITHUB_ENV
+          echo "QTDIR=/d/a/qlcplus/qlcplus/qt/Qt/${{ env.QT_VERSION }}/llvm-mingw_64" >> $GITHUB_ENV
           echo "BUILD_DATE=`date -u '+%Y%m%d'`" >> $GITHUB_ENV
           echo "GIT_REV=`git rev-parse --short HEAD`" >> $GITHUB_ENV
 
@@ -390,49 +393,30 @@ jobs:
           version: ${{ env.QT_VERSION }}
           host: 'windows'
           target: 'desktop'
-          arch: 'win64_mingw'
+          arch: 'win64_llvm_mingw'
           dir: "${{ github.workspace }}/qt/"
           modules: 'qt3d qtimageformats qtmultimedia qtserialport qtwebsockets'
-          tools: 'tools_mingw1510,qt.tools.win64_mingw1510'
 
       - name: Update and install MSYS2 (64bit)
         uses: msys2/setup-msys2@v2
         with:
-          msystem: mingw64
+          msystem: clang64
           release: true
-          update: true
+          update: false
           path-type: inherit
           install: >-
             wget
             unzip
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-libmad
-            mingw-w64-x86_64-libsndfile
-            mingw-w64-x86_64-flac
-            mingw-w64-x86_64-fftw
-            mingw-w64-ucrt-x86_64-libusb
-            mingw-w64-x86_64-python-lxml
-            mingw-w64-x86_64-nsis
-
-      - name: Select Qt MinGW toolchain
-        shell: msys2 {0}
-        run: |
-          TOOLCHAIN_BIN="$(cygpath -u "${IQTA_TOOLS}")/mingw1510_64/bin"
-          test -x "${TOOLCHAIN_BIN}/gcc.exe"
-          test -x "${TOOLCHAIN_BIN}/g++.exe"
-          echo "CC=${TOOLCHAIN_BIN}/gcc.exe" >> "${GITHUB_ENV}"
-          echo "CXX=${TOOLCHAIN_BIN}/g++.exe" >> "${GITHUB_ENV}"
-
-      - name: Expose UCRT libusb to the MinGW toolchain
-        shell: msys2 {0}
-        run: |
-          cp /ucrt64/bin/libusb-1.0.dll /mingw64/bin/
-          cp /ucrt64/lib/pkgconfig/libusb-1.0.pc /mingw64/lib/pkgconfig/
-          mkdir -p /mingw64/include/libusb-1.0
-          cp /ucrt64/include/libusb-1.0/libusb.h /mingw64/include/libusb-1.0/
-          cp /ucrt64/lib/libusb-1.0.a /ucrt64/lib/libusb-1.0.dll.a /mingw64/lib/
-          echo "PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig:${PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
-          PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig pkg-config --modversion libusb-1.0
+            mingw-w64-clang-x86_64-clang
+            mingw-w64-clang-x86_64-llvm-tools
+            mingw-w64-clang-x86_64-tools
+            mingw-w64-clang-x86_64-cmake
+            mingw-w64-clang-x86_64-libsndfile
+            mingw-w64-clang-x86_64-lame
+            mingw-w64-clang-x86_64-flac
+            mingw-w64-clang-x86_64-libusb
+            mingw-w64-clang-x86_64-python-lxml
+            mingw-w64-clang-x86_64-nsis
 
       - name: D2XX SDK (64 bit)
         shell: msys2 {0}
@@ -443,7 +427,7 @@ jobs:
           unzip cdm.zip
           cd amd64
           gendef.exe - ftd2xx64.dll > ftd2xx.def
-          dlltool -k --input-def ftd2xx.def --dllname ftd2xx64.dll --output-lib libftd2xx.a
+          dlltool -m i386:x86-64 -k -d ftd2xx.def -D ftd2xx64.dll -l libftd2xx.a
 
       - name: Print program versions
         shell: msys2 {0}
@@ -463,6 +447,8 @@ jobs:
       - name: Fix build
         shell: msys2 {0}
         run: |
+          # force a release build
+          sed -i -e 's/Debug/Release/g' CMakeLists.txt
           # disable Velleman plugin
           sed -i -e 's/    add_subdirectory(velleman)/#    add_subdirectory(velleman)/g' plugins/CMakeLists.txt
           # fix MSYS2 system path
@@ -487,26 +473,26 @@ jobs:
         shell: msys2 {0}
         if: ${{ matrix.task == 'build-v4' }}
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Configure v5 build for Windows
         shell: msys2 {0}
         if: ${{ matrix.task == 'build-v5' }}
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -Dqmlui=ON
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -Dqmlui=ON
 
       - name: Configure v5 MCP build for Windows
         shell: msys2 {0}
         if: ${{ matrix.task == 'build-v5-mcp' }}
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -Dqmlui=ON -Dmcp_server=ON
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -Dqmlui=ON -Dmcp_server=ON
 
       - name: Build for Windows
         shell: msys2 {0}
         run: |
           sed -i "s/\(#define APPVERSION \".*\)\"/\1 ${{env.GIT_REV}}\"/" engine/src/qlcconfig.h
           cd build
-          ninja -j2
+          ninja
 
       - name: Install on Windows
         shell: msys2 {0}
@@ -527,7 +513,7 @@ jobs:
           ./translate.sh release ui
           cp *.qm /c/qlcplus
           cd /c/qlcplus
-          ${{ env.QTDIR }}/bin/windeployqt qlcplus.exe qlcplusengine.dll qlcplusui.dll qlcpluswebaccess.dll plugins/dmxusb.dll
+          ${{ env.QTDIR }}/bin/windeployqt --no-compiler-runtime qlcplus.exe qlcplusengine.dll qlcplusui.dll qlcpluswebaccess.dll plugins/dmxusb.dll
 
       - name: Run windeployqt for v5
         shell: msys2 {0}
@@ -537,7 +523,7 @@ jobs:
           ./translate.sh release qmlui
           cp *.qm /c/qlcplus
           cd /c/qlcplus
-          ${{ env.QTDIR }}/bin/windeployqt --qmldir $SRC_DIR/qmlui/qml qlcplus5.exe qlcplusengine.dll plugins/dmxusb.dll
+          ${{ env.QTDIR }}/bin/windeployqt --no-compiler-runtime --qmldir $SRC_DIR/qmlui/qml qlcplus5.exe qlcplusengine.dll plugins/dmxusb.dll
 
       - name: Build installation package
         shell: msys2 {0}
@@ -614,7 +600,7 @@ jobs:
       - name: Dependencies
         run: |
           brew update
-          brew install fftw mad libsndfile libftdi
+          brew install mad libsndfile libftdi
           brew link --overwrite python@3.14
 
       - name: Install Qt

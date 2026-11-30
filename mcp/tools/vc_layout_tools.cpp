@@ -111,35 +111,32 @@ void registerVCLayoutTools(fastmcpp::tools::ToolManager &tm, Doc *doc, VCBridge 
                     geo[g] = mcp::jsonInteger(item[geoFields[g]], kMinInt, kMaxInt);
                     if (!geo[g]) geoErr = mcp::integerError(geoFields[g], kMinInt, kMaxInt);
                 }
-                if (!item.contains("widgetID") || !item.contains("newParentID"))
-                {
-                    results.push_back(mcp::itemError(i, "widgetID and newParentID are required"));
-                    continue;
-                }
-                const auto widgetID = mcp::jsonInteger(item["widgetID"], 0, mcp::kMaxId);
-                const auto newParentID = mcp::jsonInteger(item["newParentID"], 0, mcp::kMaxId);
-                if (!widgetID)
-                    geoErr = mcp::integerError("widgetID", 0, mcp::kMaxId);
-                else if (!newParentID)
-                    geoErr = mcp::integerError("newParentID", 0, mcp::kMaxId);
+                const auto widgetID = item.contains("widgetID")
+                    ? mcp::jsonInteger(item["widgetID"], 0, mcp::kMaxId).value_or(-1) : -1;
+                const auto newParentID = item.contains("newParentID")
+                    ? mcp::jsonInteger(item["newParentID"], 0, mcp::kMaxId).value_or(-1) : -1;
+                if (!item.contains("widgetID")) geoErr = "widgetID is required";
+                else if (!item.contains("newParentID")) geoErr = "newParentID is required";
+                else if (widgetID < 0) geoErr = mcp::integerError("widgetID", 0, mcp::kMaxId);
+                else if (newParentID < 0) geoErr = mcp::integerError("newParentID", 0, mcp::kMaxId);
                 if (!geoErr.empty()) { results.push_back(mcp::itemError(i, geoErr)); continue; }
 
-                const int wid = int(*widgetID);
-                const int newParent = int(*newParentID);
+                const int wid = int(widgetID);
+                const int newParent = int(newParentID);
                 const auto d = vcBridge->getWidgetDetails(wid);
                 const auto target = vcBridge->getWidgetDetails(newParent);
                 std::string reject;
                 if (d.id == -1)
-                    reject = "widget " + std::to_string(*widgetID) + " not found";
+                    reject = "widget " + std::to_string(widgetID) + " not found";
                 else if (target.id == -1)
-                    reject = "newParentID " + std::to_string(*newParentID) + " not found";
+                    reject = "newParentID " + std::to_string(newParentID) + " not found";
                 else if (target.machineType != QStringLiteral("frame") &&
                          target.machineType != QStringLiteral("soloframe"))
                     reject = "newParentID must be a frame or soloframe";
                 else if (d.parentID == -1)
                     reject = "widget has no parent frame and cannot be moved";
                 else if (d.parentID == newParent)
-                    reject = "widget is already in frame " + std::to_string(*newParentID);
+                    reject = "widget is already in frame " + std::to_string(newParentID);
                 else
                 {
                     for (int p = newParent; p != -1; p = vcBridge->getWidgetDetails(p).parentID)
@@ -151,8 +148,8 @@ void registerVCLayoutTools(fastmcpp::tools::ToolManager &tm, Doc *doc, VCBridge 
                                  int(geo[2].value_or(d.geometry.width())),
                                  int(geo[3].value_or(d.geometry.height())));
                 if (vcBridge->reparentWidget(wid, newParent, rect))
-                    results.push_back(mcp::itemOk(i, {{"outcome", "moved"}, {"widgetID", *widgetID},
-                                                      {"newParentID", *newParentID}}));
+                    results.push_back(mcp::itemOk(i, {{"outcome", "moved"}, {"widgetID", widgetID},
+                                                      {"newParentID", newParentID}}));
                 else
                     results.push_back(mcp::itemError(i, "could not move widget"));
             }
@@ -432,39 +429,14 @@ void registerVCLayoutTools(fastmcpp::tools::ToolManager &tm, Doc *doc, VCBridge 
                 return layoutResult(result.geometries, {}, algorithm, result.applied).dump();
             }
 
-            const int64_t max = std::numeric_limits<int>::max();
-            const auto columns = mcp::jsonInteger(args.value("columns", Json(0)), 0, max);
-            const auto padding = mcp::jsonInteger(args.value("pad", Json(5)), 0, max);
-            const auto framePadding = mcp::jsonInteger(args.value("framePad", Json(10)), 0, max);
-            const auto buttonWidth = mcp::jsonInteger(args.value("buttonWidth", Json(100)), 1, max);
-            const auto buttonHeight = mcp::jsonInteger(args.value("buttonHeight", Json(60)), 1, max);
-            const auto sliderWidth = mcp::jsonInteger(args.value("sliderWidth", Json(60)), 1, max);
-            const auto sliderHeight = mcp::jsonInteger(args.value("sliderHeight", Json(200)), 1, max);
-            if (!columns || !padding || !framePadding || !buttonWidth || !buttonHeight ||
-                !sliderWidth || !sliderHeight)
-            {
-                return Json({{"error", "Reflow dimensions must be bounded integers: widths and heights "
-                                      "must be positive; columns and padding must be nonnegative"}}).dump();
-            }
-            if (*buttonWidth + *padding > max || *sliderWidth + *padding > max)
-                return Json({{"error", "Reflow width and padding overflow the supported geometry range"}}).dump();
-            if (args.contains("dryRun") && !args.at("dryRun").is_boolean())
-                return Json({{"error", "dryRun must be a boolean"}}).dump();
-            if (args.contains("frameID") &&
-                !mcp::jsonInteger(args.at("frameID"), 0, mcp::kMaxId))
-                return Json({{"error", "frameID must be a valid widget ID"}}).dump();
-            if (args.contains("pageIndex") &&
-                !mcp::jsonInteger(args.at("pageIndex"), 0, mcp::kMaxId))
-                return Json({{"error", "pageIndex must be a nonnegative page index"}}).dump();
-
             VCBridge::ReflowOptions opts;
-            opts.columns = int(*columns);
-            opts.pad = int(*padding);
-            opts.framePad = int(*framePadding);
-            opts.defaultButtonWidth = int(*buttonWidth);
-            opts.defaultButtonHeight = int(*buttonHeight);
-            opts.defaultSliderWidth = int(*sliderWidth);
-            opts.defaultSliderHeight = int(*sliderHeight);
+            opts.columns = args.value("columns", 0);
+            opts.pad = args.value("pad", 5);
+            opts.framePad = args.value("framePad", 10);
+            opts.defaultButtonWidth = args.value("buttonWidth", 100);
+            opts.defaultButtonHeight = args.value("buttonHeight", 60);
+            opts.defaultSliderWidth = args.value("sliderWidth", 60);
+            opts.defaultSliderHeight = args.value("sliderHeight", 200);
             opts.gridSize = vcBridge->snappingSize();
 
             VCBridge::WidgetSnapshot snap;

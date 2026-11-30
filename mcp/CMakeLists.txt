@@ -2,7 +2,8 @@ include(FetchContent)
 FetchContent_Declare(
     fastmcpp
     GIT_REPOSITORY https://github.com/0xeb/fastmcpp.git
-    GIT_TAG de8ad35147d2d1df36ddd55f6a7471bf98fdc2f2
+    # v4.2.6.5 uses floating-point std::to_chars, which requires macOS 13.3.
+    GIT_TAG de8ad35147d2d1df36ddd55f6a7471bf98fdc2f2 # v4.2.6.4
 )
 set(FASTMCPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(FASTMCPP_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -21,9 +22,6 @@ FetchContent_MakeAvailable(fastmcpp)
 # Workaround: fastmcpp_core uses Winsock but doesn't link ws2_32 itself.
 if(WIN32)
     target_link_libraries(fastmcpp_core PRIVATE ws2_32)
-    if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-        target_compile_options(fastmcpp_core PRIVATE -Wa,-mbig-obj)
-    endif()
 endif()
 # Exclude fastmcpp CLI binary from ALL target (it's not needed and fails to link).
 if(TARGET fastmcpp)
@@ -63,15 +61,6 @@ set(MCP_SOURCES
 )
 
 add_library(qlcplusmcp STATIC ${MCP_SOURCES})
-
-if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set_target_properties(qlcplusmcp PROPERTIES CXX_COMPILER_LAUNCHER "")
-    if(CMAKE_BUILD_TYPE MATCHES "Release")
-        # Large generated JSON registration tables exceed MinGW optimization
-        # resource limits in GitHub's Windows runner.
-        target_compile_options(qlcplusmcp PRIVATE -O0)
-    endif()
-endif()
 
 target_include_directories(qlcplusmcp PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
