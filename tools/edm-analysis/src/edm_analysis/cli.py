@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import shutil
 import sys
 import time
 import traceback
@@ -382,6 +383,17 @@ def cmd_review(args):
     return 0
 
 
+def cmd_setup(args):
+    if shutil.which("ffmpeg") is None:
+        print("ffmpeg was not found on PATH; install it (e.g. brew install ffmpeg)", file=sys.stderr)
+        return 1
+    from . import audio
+
+    audio.load_models()
+    print("edm-analysis is ready: ffmpeg found, models cached")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="edm-analysis", fromfile_prefix_chars="@")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -446,6 +458,8 @@ def main(argv=None):
     cp.add_argument("--json", action="store_true", help="machine-readable output")
     cp.add_argument("--tracks", nargs="+", help="instead of the tables: these tracks (id prefixes) as rules, fused sections and answers side by side")
     cp.set_defaults(func=cmd_compare)
+    st = sub.add_parser("setup", help="check ffmpeg and download the models, so the first analysis needs no network")
+    st.set_defaults(func=cmd_setup)
     r = sub.add_parser("review", help="serve the rating site")
     r.add_argument("--out", default=str(DEFAULT_OUT))
     r.add_argument("--ratings", default=None, help="ratings file (default: <out>/ratings.json)")

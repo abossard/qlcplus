@@ -43,23 +43,30 @@ def load_vdj_stems(path, sr):
 _demucs = None
 
 
-def separate_demucs(wav_path, sr):
-    """Fallback for tracks without VirtualDJ stems: htdemucs, drums split into kick and hihat bands."""
+def demucs_model():
+    """htdemucs, downloaded into torch's cache on first use."""
     global _demucs
-    import soundfile as sf
-    import torch
-    from demucs.apply import apply_model
     from demucs.pretrained import get_model
-    from scipy.signal import butter, resample_poly, sosfiltfilt
 
     if _demucs is None:
         _demucs = get_model("htdemucs").eval()
+    return _demucs
+
+
+def separate_demucs(wav_path, sr):
+    """Fallback for tracks without VirtualDJ stems: htdemucs, drums split into kick and hihat bands."""
+    import soundfile as sf
+    import torch
+    from demucs.apply import apply_model
+    from scipy.signal import butter, resample_poly, sosfiltfilt
+
+    demucs = demucs_model()
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     x, in_sr = sf.read(wav_path, dtype="float32", always_2d=True)
     with torch.no_grad():
-        out = apply_model(_demucs.to(device), torch.from_numpy(x.T)[None].to(device), device=device,
+        out = apply_model(demucs.to(device), torch.from_numpy(x.T)[None].to(device), device=device,
                           split=True, overlap=0.25, progress=False)[0].mean(dim=1).cpu().numpy()
-    stems = {name: resample_poly(out[i], sr, in_sr).astype(np.float32) for i, name in enumerate(_demucs.sources)}
+    stems = {name: resample_poly(out[i], sr, in_sr).astype(np.float32) for i, name in enumerate(demucs.sources)}
     drums = stems.pop("drums")
     stems["kick"] = sosfiltfilt(butter(4, 150, "low", fs=sr, output="sos"), drums).astype(np.float32)
     stems["hihat"] = sosfiltfilt(butter(4, 6000, "high", fs=sr, output="sos"), drums).astype(np.float32)
@@ -71,7 +78,8 @@ def separate_demucs(wav_path, sr):
 _beat_model = None
 
 
-def track_beats(wav_path):
+def beat_model():
+    """beat_this final0, downloaded into torch's cache on first use."""
     global _beat_model
     import torch
     from beat_this.inference import File2Beats
@@ -79,5 +87,15 @@ def track_beats(wav_path):
     if _beat_model is None:
         device = "mps" if torch.backends.mps.is_available() else "cpu"
         _beat_model = File2Beats(checkpoint_path="final0", device=device, dbn=False)
-    beats, downbeats = _beat_model(str(wav_path))
+    return _beat_model
+
+
+def load_models():
+    """Download and cache every model the analysis uses."""
+    demucs_model()
+    beat_model()
+
+
+def track_beats(wav_path):
+    beats, downbeats = beat_model()(str(wav_path))
     return np.asarray(beats), np.asarray(downbeats)

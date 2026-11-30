@@ -16,6 +16,10 @@ else()
     option(mcp_server "Build MCP server for AI agent integration" OFF)
 endif()
 
+# fork: the install step also sets up the offline audio analysis tool
+# (tools/edm-analysis: uv sync, ffmpeg check, model download). CI turns it off.
+option(edm_analysis_setup "Set up the audio analysis tool on install" ${qmlui})
+
 # Note: the default CMAKE_BUILD_TYPE is set in variables.cmake, together
 # with the DEVEL flag it follows
 

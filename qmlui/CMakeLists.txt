@@ -356,6 +356,29 @@ endif()
 
 install(TARGETS ${module_name} DESTINATION ${INSTALLROOT}/${BINDIR})
 
+# fork: the app runs the analysis tool from EDM_ANALYSIS_TOOL_DIR, so install
+# creates its .venv there and caches the models it downloads on first use
+if(edm_analysis_setup)
+    set(EDM_ANALYSIS_DIR "${CMAKE_SOURCE_DIR}/tools/edm-analysis")
+    find_program(UV_EXECUTABLE uv HINTS /opt/homebrew/bin $ENV{HOME}/.local/bin /usr/local/bin)
+    install(CODE "
+        if(NOT EXISTS \"${UV_EXECUTABLE}\")
+            message(FATAL_ERROR \"Audio analysis needs uv (https://docs.astral.sh/uv/), e.g. brew install uv. Reconfigure afterwards, or pass -Dedm_analysis_setup=OFF.\")
+        endif()
+        message(STATUS \"Setting up the audio analysis tool in ${EDM_ANALYSIS_DIR}\")
+        execute_process(COMMAND \"${UV_EXECUTABLE}\" sync --frozen --project \"${EDM_ANALYSIS_DIR}\"
+                        RESULT_VARIABLE edm_result)
+        if(NOT edm_result EQUAL 0)
+            message(FATAL_ERROR \"uv sync failed in ${EDM_ANALYSIS_DIR}\")
+        endif()
+        execute_process(COMMAND \"${EDM_ANALYSIS_DIR}/.venv/bin/edm-analysis\" setup
+                        RESULT_VARIABLE edm_result)
+        if(NOT edm_result EQUAL 0)
+            message(FATAL_ERROR \"edm-analysis setup failed, see above\")
+        endif()
+    ")
+endif()
+
 if(NOT ANDROID AND NOT IOS)
     add_subdirectory(test)
 endif()
