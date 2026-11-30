@@ -58,7 +58,7 @@ foreach(source IN LISTS edmlooks_ui_sources)
     list(APPEND edmlooks_test_ui_sources "${source}")
 endforeach()
 
-add_executable(edmlooks_test
+add_executable(edmlooks_test WIN32
     edmlooks_test.cpp
     edmlooks_test.h
     ${edmlooks_test_ui_sources}
