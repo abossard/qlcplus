@@ -103,6 +103,8 @@ private slots:
     void pageDeleteUndo();
     void pageAddKeepsShownArea_data();
     void pageAddKeepsShownArea();
+    void selectedPageTracksPageChanges_data();
+    void selectedPageTracksPageChanges();
     void destroyedDialogReleasesKeys();
     void editErrorsDoNotBlock_data();
     void editErrorsDoNotBlock();
