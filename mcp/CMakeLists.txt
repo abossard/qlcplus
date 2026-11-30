@@ -65,7 +65,7 @@ set(MCP_SOURCES
 add_library(qlcplusmcp STATIC ${MCP_SOURCES})
 
 if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(qlcplusmcp PRIVATE -Wa,-mbig-obj)
+    set_target_properties(qlcplusmcp PROPERTIES CXX_COMPILER_LAUNCHER "")
     if(CMAKE_BUILD_TYPE MATCHES "Release")
         # Large generated JSON registration tables exceed MinGW optimization
         # resource limits in GitHub's Windows runner.
