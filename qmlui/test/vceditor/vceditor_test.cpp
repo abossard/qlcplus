@@ -1902,6 +1902,51 @@ void VCEditor_Test::pageAddKeepsShownArea()
     QCOMPARE(vc()->currentPageItem(), area.data());
 }
 
+void VCEditor_Test::selectedPageTracksPageChanges_data()
+{
+    QTest::addColumn<QString>("operation");
+    QTest::addColumn<int>("selected");
+    QTest::addColumn<int>("pageIndex");
+    QTest::addColumn<int>("expectedSelected");
+    QTest::newRow("load-fewer-pages") << "load" << 0 << 1 << 0;
+    QTest::newRow("insert-before-selected") << "insert" << 2 << 1 << 3;
+    QTest::newRow("delete-before-selected") << "delete" << 2 << 1 << 1;
+}
+
+void VCEditor_Test::selectedPageTracksPageChanges()
+{
+    QFETCH(QString, operation);
+    QFETCH(int, selected);
+    QFETCH(int, pageIndex);
+    QFETCH(int, expectedSelected);
+    vc()->setSelectedPage(selected);
+
+    if (operation == "load")
+    {
+        while (vc()->pagesCount() > 1)
+            vc()->deletePage(vc()->pagesCount() - 1);
+        QTemporaryDir files;
+        QVERIFY(files.isValid());
+        const QString workspace = files.filePath("one-page.qxw");
+        QCOMPARE(m_app->saveXML(workspace), QFile::NoError);
+
+        while (vc()->pagesCount() < 4)
+            vc()->addPage(vc()->pagesCount());
+        QVERIFY(m_app->loadWorkspace(workspace));
+        QCOMPARE(vc()->pagesCount(), 1);
+    }
+    else if (operation == "insert")
+    {
+        vc()->addPage(pageIndex);
+    }
+    else
+    {
+        vc()->deletePage(pageIndex);
+    }
+
+    QCOMPARE(vc()->selectedPage(), expectedSelected);
+}
+
 void VCEditor_Test::destroyedDialogReleasesKeys()
 {
     // like the error dialog of a widget deleted while it shows
