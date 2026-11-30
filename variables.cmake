@@ -635,10 +635,5 @@ elseif(NOT IOS)
             # previous generated translation unit only saw as a forward decl.
             set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-error=sfinae-incomplete")
         endif()
-        check_cxx_compiler_flag("-Wtemplate-body" HAVE_W_TEMPLATE_BODY)
-        if(HAVE_W_TEMPLATE_BODY)
-            # GCC 16's MinGW standard library triggers this inside <sstream>.
-            set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-template-body")
-        endif()
     endif()
 endif()

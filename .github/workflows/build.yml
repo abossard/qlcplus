@@ -393,6 +393,7 @@ jobs:
           arch: 'win64_mingw'
           dir: "${{ github.workspace }}/qt/"
           modules: 'qt3d qtimageformats qtmultimedia qtserialport qtwebsockets'
+          tools: 'tools_mingw1310,qt.tools.win64_mingw1310'
 
       - name: Update and install MSYS2 (64bit)
         uses: msys2/setup-msys2@v2
@@ -404,8 +405,6 @@ jobs:
           install: >-
             wget
             unzip
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-gcc-libs
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-libmad
             mingw-w64-x86_64-libsndfile
@@ -414,6 +413,15 @@ jobs:
             mingw-w64-ucrt-x86_64-libusb
             mingw-w64-x86_64-python-lxml
             mingw-w64-x86_64-nsis
+
+      - name: Select Qt MinGW toolchain
+        shell: msys2 {0}
+        run: |
+          TOOLCHAIN_BIN="$(cygpath -u "${IQTA_TOOLS}")/mingw1310_64/bin"
+          test -x "${TOOLCHAIN_BIN}/gcc.exe"
+          test -x "${TOOLCHAIN_BIN}/g++.exe"
+          echo "CC=${TOOLCHAIN_BIN}/gcc.exe" >> "${GITHUB_ENV}"
+          echo "CXX=${TOOLCHAIN_BIN}/g++.exe" >> "${GITHUB_ENV}"
 
       - name: Expose UCRT libusb to the MinGW toolchain
         shell: msys2 {0}
