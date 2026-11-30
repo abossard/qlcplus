@@ -393,7 +393,7 @@ jobs:
           arch: 'win64_mingw'
           dir: "${{ github.workspace }}/qt/"
           modules: 'qt3d qtimageformats qtmultimedia qtserialport qtwebsockets'
-          tools: 'tools_mingw1310,qt.tools.win64_mingw1310'
+          tools: 'tools_mingw1510,qt.tools.win64_mingw1510'
 
       - name: Update and install MSYS2 (64bit)
         uses: msys2/setup-msys2@v2
@@ -417,7 +417,7 @@ jobs:
       - name: Select Qt MinGW toolchain
         shell: msys2 {0}
         run: |
-          TOOLCHAIN_BIN="$(cygpath -u "${IQTA_TOOLS}")/mingw1310_64/bin"
+          TOOLCHAIN_BIN="$(cygpath -u "${IQTA_TOOLS}")/mingw1510_64/bin"
           test -x "${TOOLCHAIN_BIN}/gcc.exe"
           test -x "${TOOLCHAIN_BIN}/g++.exe"
           echo "CC=${TOOLCHAIN_BIN}/gcc.exe" >> "${GITHUB_ENV}"
