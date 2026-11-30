@@ -8,11 +8,10 @@ target_include_directories(beattrackerbench PRIVATE
     ../../src
 )
 
+# Link the audio static library directly for the BeatTracker symbols
 target_link_libraries(beattrackerbench PRIVATE
     Qt${QT_MAJOR_VERSION}::Core
     Qt${QT_MAJOR_VERSION}::Gui
+    qlcplusaudio
     qlcplusengine
 )
-if(NOT WIN32)
-    target_link_libraries(beattrackerbench PRIVATE qlcplusaudio)
-endif()
