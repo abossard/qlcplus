@@ -1,3 +1,21 @@
+add_library(ddp_test_core STATIC
+    ../../interfaces/qlcioplugin.cpp ../../interfaces/qlcioplugin.h
+    ../configureddp.cpp ../configureddp.h ../configureddp.ui
+    ../ddpcontroller.cpp ../ddpcontroller.h
+    ../ddppacketizer.cpp ../ddppacketizer.h
+    ../ddpplugin.cpp ../ddpplugin.h
+)
+target_include_directories(ddp_test_core PUBLIC
+    ../../interfaces
+    ..
+)
+target_link_libraries(ddp_test_core PUBLIC
+    Qt${QT_MAJOR_VERSION}::Core
+    Qt${QT_MAJOR_VERSION}::Gui
+    Qt${QT_MAJOR_VERSION}::Network
+    Qt${QT_MAJOR_VERSION}::Widgets
+)
+
 add_executable(ddp_partial_test
     ddp_partial_test.cpp ddp_partial_test.h
 )
@@ -9,7 +27,7 @@ target_link_libraries(ddp_partial_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Core
     Qt${QT_MAJOR_VERSION}::Network
     Qt${QT_MAJOR_VERSION}::Test
-    ddp
+    ddp_test_core
 )
 
 add_executable(ddp-race-test ddp_race_test.cpp ddp_race_test.h)
@@ -20,7 +38,8 @@ target_link_libraries(ddp-race-test PRIVATE
     Qt${QT_MAJOR_VERSION}::Core
     Qt${QT_MAJOR_VERSION}::Network
     Qt${QT_MAJOR_VERSION}::Test
-    qlcplusengine ddp
+    qlcplusengine
+    ddp_test_core
 )
 
 add_executable(ddp_mutex_bench
@@ -30,7 +49,7 @@ target_include_directories(ddp_mutex_bench PRIVATE ../../interfaces ..)
 target_link_libraries(ddp_mutex_bench PRIVATE
     Qt${QT_MAJOR_VERSION}::Core
     Qt${QT_MAJOR_VERSION}::Network
-    ddp
+    ddp_test_core
 )
 
 # Microbench: isolate packet-build cost (no socket).
