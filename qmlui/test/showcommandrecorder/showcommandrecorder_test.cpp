@@ -33244,13 +33244,13 @@ bool userScroll(EditorRig &ed, const QString &scroll, const QVector<quint32> &id
     else if (scroll == QLatin1String("keyboard"))
     {
         // Tab walks to the far recording, which scrolls itself into view
-        QQuickItem *far = laneObject(ed.root(), 70);
-        if (far == nullptr)
+        QQuickItem *farItem = laneObject(ed.root(), 70);
+        if (farItem == nullptr)
             return false;
         ed.item(QStringLiteral("timelineTab"))->forceActiveFocus();
-        for (int i = 0; i < 220 && !far->hasActiveFocus(); ++i)
+        for (int i = 0; i < 220 && !farItem->hasActiveFocus(); ++i)
             QTest::keyClick(ed.rig.app.get(), Qt::Key_Tab);
-        if (!far->hasActiveFocus())
+        if (!farItem->hasActiveFocus())
             return false;
     }
     QCoreApplication::processEvents();
@@ -33862,10 +33862,10 @@ void ShowCommandRecorder_Test::timeline_selectionNavigationRange()
     manager->setBpmNumber(120);
     manager->setTimeDivision(Show::TimeDivision(division));
     const quint32 bound = 2147483647U;
-    const quint32 far = row == QLatin1String("R1") ? bound - 1000
+    const quint32 farTime = row == QLatin1String("R1") ? bound - 1000
         : row == QLatin1String("R3") ? ShowCommand::MaxTime : bound + 1000;
     auto track = ed.show->commandTrack();
-    QVERIFY(track.insert(ShowCommand::setButtonState(70, far, ed.button->recordingId(), true)));
+    QVERIFY(track.insert(ShowCommand::setButtonState(70, farTime, ed.button->recordingId(), true)));
     QVERIFY(ed.show->setCommandTrack(track));
     QCoreApplication::processEvents();
     const QVector<quint32> ids = row == QLatin1String("R4") ? QVector<quint32>{0, 70}
@@ -33875,11 +33875,11 @@ void ShowCommandRecorder_Test::timeline_selectionNavigationRange()
     bool exact = false;
     for (const QVariant &cmd : ed.rig.recorder->property("commands").toList())
         exact |= cmd.toMap().value(QStringLiteral("id")).toUInt() == 70
-            && quint32(cmd.toMap().value(QStringLiteral("time")).toDouble()) == far;
+            && quint32(cmd.toMap().value(QStringLiteral("time")).toDouble()) == farTime;
     QVERIFY(exact);
     auto *container = navContainer(ed);
     auto *header = ed.item(QStringLiteral("timelineHeader"));
-    const double rulerFar = manager->timeBasedDivision() ? double(far) : double(far) * 2;
+    const double rulerFar = manager->timeBasedDivision() ? double(farTime) : double(farTime) * 2;
     QCOMPARE(container->property("rulerDuration").toDouble(), qMin(double(bound), rulerFar));
     const qreal width = header->property("contentWidth").toDouble();
     QVERIFY2(std::isfinite(width) && width > 0, qPrintable(QString::number(width)));
@@ -33964,7 +33964,7 @@ void ShowCommandRecorder_Test::timeline_selectionNavigationRange()
     }
     QVERIFY(pressNavigation(ed, false));
     // the exact seek, or none: never a wrapped or clamped time
-    const int seek = goAvailable ? int(row == QLatin1String("R1") ? far : 1200) : time;
+    const int seek = goAvailable ? int(row == QLatin1String("R1") ? farTime : 1200) : time;
     QCOMPARE(manager->currentTime(), seek);
     auto *playhead = accessibleById(ed.rig.app.get(), QStringLiteral("showPlayheadPosition"));
     QVERIFY(playhead && playhead->valueInterface());
@@ -33972,7 +33972,7 @@ void ShowCommandRecorder_Test::timeline_selectionNavigationRange()
     if (!goAvailable)
         QCOMPARE(viewState(ed), fitted);
     // the stored time is still exact after both presses
-    QCOMPARE(ed.command(70).time, far);
+    QCOMPARE(ed.command(70).time, farTime);
     QCOMPARE(authoredState(ed), authored);
 }
 
@@ -35207,11 +35207,11 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
     auto *container = navContainer(ed);
     auto *lane = ed.item(QStringLiteral("showItemsArea"));
     auto *header = ed.item(QStringLiteral("timelineHeader"));
-    QQuickItem *far = laneObject(ed, 70);
-    QVERIFY(far);
-    QVERIFY2(sceneRectOf(far).left() > timelineViewRect(ed).right(), "the far recording starts out of view");
+    QQuickItem *farItem = laneObject(ed, 70);
+    QVERIFY(farItem);
+    QVERIFY2(sceneRectOf(farItem).left() > timelineViewRect(ed).right(), "the far recording starts out of view");
     const auto recordings = recordingObjects(ed);
-    const auto near = [](const QRectF &a, const QRectF &b) {
+    const auto nearEqual = [](const QRectF &a, const QRectF &b) {
         return qAbs(a.left() - b.left()) <= 0.5 && qAbs(a.right() - b.right()) <= 0.5
             && qAbs(a.top() - b.top()) <= 0.5 && qAbs(a.bottom() - b.bottom()) <= 0.5;
     };
@@ -35276,7 +35276,7 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
         {
             QQuickItem *outline = ed.item(QStringLiteral("showKeyboardFocus"));
             QVERIFY2(outline, qPrintable(QStringLiteral("%1: no focus border").arg(QLatin1String(step))));
-            QVERIFY2(near(sceneRectOf(outline), r), qPrintable(QStringLiteral("%1: focus border %2,%3 %4x%5")
+            QVERIFY2(nearEqual(sceneRectOf(outline), r), qPrintable(QStringLiteral("%1: focus border %2,%3 %4x%5")
                      .arg(QLatin1String(step)).arg(sceneRectOf(outline).left()).arg(sceneRectOf(outline).top())
                      .arg(sceneRectOf(outline).width()).arg(sceneRectOf(outline).height())));
         }
@@ -35288,7 +35288,7 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
         QVERIFY(pressNavigation(ed, true));
         QCoreApplication::processEvents();
         QVERIFY(inside(recordedExtent(ed, ids), timelineViewRect(ed)));
-        checkShown(far, "fit");
+        checkShown(farItem, "fit");
         if (QTest::currentTestFailed())
             return;
         QCOMPARE(navigationStatus(ed), QString());
@@ -35298,7 +35298,7 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
         // the Timeline (or Split) tab, then Tab or Shift+Tab onto the far recording: every recording on the way is shown
         ed.click(ed.item(split ? QStringLiteral("splitTab") : QStringLiteral("timelineTab")));
         const bool backward = route == QLatin1String("backtab");
-        for (int i = 0; i < 220 && !far->hasActiveFocus(); ++i)
+        for (int i = 0; i < 220 && !farItem->hasActiveFocus(); ++i)
         {
             QTest::keyClick(ed.rig.app.get(), backward ? Qt::Key_Backtab : Qt::Key_Tab,
                             backward ? Qt::ShiftModifier : Qt::NoModifier);
@@ -35309,7 +35309,7 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
             if (QTest::currentTestFailed())
                 return;
         }
-        QVERIFY(far->hasActiveFocus());
+        QVERIFY(farItem->hasActiveFocus());
         // Shift+Tab from the Timeline tab lands on the last recording at once
         if (backward)
             QCOMPARE(revealed, 1);
@@ -35330,10 +35330,10 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
             checkViewport(width == 1200 ? "resized 1200" : "resized back 1714");
             if (QTest::currentTestFailed())
                 return;
-            QVERIFY(far->hasActiveFocus());
+            QVERIFY(farItem->hasActiveFocus());
             QCOMPARE(idsOf(recordingsList(ed)->property("selectedIds")), ids);
         }
-        checkShown(far, "resized back");
+        checkShown(farItem, "resized back");
     }
     else if (after == QLatin1String("panel"))
     {
@@ -35347,7 +35347,7 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
                 return;
             QCOMPARE(idsOf(recordingsList(ed)->property("selectedIds")), ids);
         }
-        checkShown(far, "panel closed");
+        checkShown(farItem, "panel closed");
     }
     else if (after == QLatin1String("grid-panel"))
     {
@@ -35370,13 +35370,13 @@ void ShowCommandRecorder_Test::timeline_revealInsideVisibleView()
         return;
 
     // the pointer finds the recording where it is painted: a real click at its centre chooses it
-    const QPoint centre = sceneRectOf(far).center().toPoint();
+    const QPoint centre = sceneRectOf(farItem).center().toPoint();
     QTest::mouseClick(ed.rig.app.get(), Qt::LeftButton, Qt::NoModifier, centre);
     QCoreApplication::processEvents();
-    QVERIFY2(far->hasActiveFocus(), qPrintable(QStringLiteral("the click at %1,%2 reaches the recording")
+    QVERIFY2(farItem->hasActiveFocus(), qPrintable(QStringLiteral("the click at %1,%2 reaches the recording")
              .arg(centre.x()).arg(centre.y())));
-    QCOMPARE(idsOf(recordingsList(ed)->property("selectedIds")), idsOf(far->property("members")));
-    checkShown(far, "clicked");
+    QCOMPARE(idsOf(recordingsList(ed)->property("selectedIds")), idsOf(farItem->property("members")));
+    checkShown(farItem, "clicked");
     if (QTest::currentTestFailed())
         return;
     checkViewport("clicked");

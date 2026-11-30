@@ -12779,9 +12779,11 @@ void UpstreamIntegration_Test::vcSelectedChrome()
     QTest::mousePress(m_app.get(), Qt::LeftButton, Qt::NoModifier, heldPress);
     QVERIFY(frame->renderItem()->property("resizing").toBool());
     const QRectF space = qobject_cast<VCFrame *>(neighbour->parent())->contentRect();
-    const QRectF far(QPointF(space.right() - neighbourGeometry.width(), space.bottom() - neighbourGeometry.height() - 20),
-                     neighbourGeometry.size());
-    QVERIFY2(vc->editGeometry(neighbour->id(), far).value("accepted").toBool(), "Move fixture obstacle through public authoring while the real corner is grabbed");
+    const QRectF farGeometry(
+        QPointF(space.right() - neighbourGeometry.width(), space.bottom() - neighbourGeometry.height() - 20),
+        neighbourGeometry.size());
+    QVERIFY2(vc->editGeometry(neighbour->id(), farGeometry).value("accepted").toBool(),
+             "Move fixture obstacle through public authoring while the real corner is grabbed");
     QSignalSpy heldPaint(m_app.get(), &QQuickWindow::frameSwapped);
     m_app->update();
     QTRY_VERIFY(!heldPaint.isEmpty());
