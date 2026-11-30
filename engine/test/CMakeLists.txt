@@ -18,7 +18,11 @@ foreach(audio_suite audioanalyzer audiochannel audioprofile audioconsumers)
     target_link_libraries(${audio_suite}_test PRIVATE
         qlcplusengine Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Qml
     )
-    if(NOT WIN32)
+    if(WIN32)
+        target_include_directories(${audio_suite}_test PRIVATE
+            "$<TARGET_PROPERTY:qlcplusaubio,INTERFACE_INCLUDE_DIRECTORIES>"
+        )
+    else()
         target_link_libraries(${audio_suite}_test PRIVATE qlcplusaudio)
     endif()
     set_target_properties(${audio_suite}_test PROPERTIES
