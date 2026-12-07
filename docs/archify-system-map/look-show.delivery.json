@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ae7362ce-386f-4c87-8a47-8116689f672a",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/workspaces/qlcplus/abossard/qlcplus/.archify/explainer-look-show-20261207-114733/candidate.archify.md",
+  "output": "/workspaces/qlcplus/abossard/qlcplus/docs/archify-system-map/look-show.html",
+  "specification": {
+    "sha256": "d5cf64dbba55d13df0024b136da097da4a82c30568ef653cd877f67f008fbd85",
+    "bytes": 17554
+  },
+  "artifact": {
+    "sha256": "b4caa42cde05fb52b470aff02f93d3eb074132c268290f492dacd13c263d4d2e",
+    "bytes": 3850335
+  },
+  "explainer": {
+    "preparedSha256": "17e88d22e80af255788a4d9011a3331f308aab59eaae895414e579adb44624a5",
+    "dependencies": [
+      {
+        "kind": "repository",
+        "id": "functiontypes",
+        "path": "engine/src/function.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "c2936604436401e6f87e5c5e7162ecdc3e40925048f15facd8f5f112d46f5791",
+        "bytes": 35179
+      },
+      {
+        "kind": "repository",
+        "id": "functionloader",
+        "path": "engine/src/function.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "4add5eb493479e449e4e7dbcc7ce462819669b0d9a50575684a95e254ad16b7c",
+        "bytes": 45572
+      },
+      {
+        "kind": "repository",
+        "id": "docownership",
+        "path": "engine/src/doc.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "2844cc0b40fa82524e36db8e2a755e81f3463d0ea52bedfebdd26835f67cecd5",
+        "bytes": 23332
+      },
+      {
+        "kind": "repository",
+        "id": "docxml",
+        "path": "engine/src/doc.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "578e6a437f2ddc5e8a4160d4cf60bd5858e3dd2b23290031f9c183ead5040aac",
+        "bytes": 49846
+      },
+      {
+        "kind": "repository",
+        "id": "palette",
+        "path": "engine/src/qlcpalette.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "ebb266b8a18cf2cae4b063c44a179f9c8569b97d9d42538ded6aae3931277a56",
+        "bytes": 8296
+      },
+      {
+        "kind": "repository",
+        "id": "scene",
+        "path": "engine/src/scene.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "97e5bee04cf543fa919e2f496575f4471462e23f4f0e97f1b2d32174ae9f267e",
+        "bytes": 27363
+      },
+      {
+        "kind": "repository",
+        "id": "collection",
+        "path": "engine/src/collection.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "f7ee1b7c1964d4b777bb7d5817d8881a71e4492ebc9660f99685bcb4045488f7",
+        "bytes": 13566
+      },
+      {
+        "kind": "repository",
+        "id": "chaser",
+        "path": "engine/src/chaser.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "544b8990914b0da10ef862d82bf3d219b57713c1ff6480502b7974f422fceb22",
+        "bytes": 19282
+      },
+      {
+        "kind": "repository",
+        "id": "sequence",
+        "path": "engine/src/sequence.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "cf01fa695ce25a1d3925a688cfe7a14ecdab99f2631cadd0f5e1f5a19bf62126",
+        "bytes": 9805
+      },
+      {
+        "kind": "repository",
+        "id": "efx",
+        "path": "engine/src/efx.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "ae58449f59c7bc4e78b8a5176cf80afb5510778faf24c88e2b9852597f2c44d3",
+        "bytes": 35698
+      },
+      {
+        "kind": "repository",
+        "id": "rgbmatrix",
+        "path": "engine/src/rgbmatrix.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "f11d76552a29f7fe0145bf2711c25b9d3cdbd617db961308b067c19ee9a8fcc1",
+        "bytes": 48687
+      },
+      {
+        "kind": "repository",
+        "id": "huematrix",
+        "path": "engine/src/huematrix.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "49321022006487ddfda3f6dc831ebb64295fa7a55b8cb41dd8876e653b51fede",
+        "bytes": 65789
+      },
+      {
+        "kind": "repository",
+        "id": "script",
+        "path": "engine/src/scriptv4.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "7ee22006c1bdb64c4e97b8c2b22dab8cf483d0dc61f7c5eb1e44889886556f1f",
+        "bytes": 18241
+      },
+      {
+        "kind": "repository",
+        "id": "audio",
+        "path": "engine/audio/src/audio.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "13bf4ab85bf8f367a759a0655dfb61fa4d500d18f5d6f3d8d28457fd833c1e8b",
+        "bytes": 11319
+      },
+      {
+        "kind": "repository",
+        "id": "video",
+        "path": "engine/src/video.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "77c7d21d168678d6ecb2b2d6509adcdc40eb88d5c7755e33565a2572416fb9a5",
+        "bytes": 13576
+      },
+      {
+        "kind": "repository",
+        "id": "lookmapping",
+        "path": "qmlui/edmstructuremapping.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "61be66559f4e9a08d133cc0175a942029df124bcc987849d029b3518e75f815a",
+        "bytes": 5366
+      },
+      {
+        "kind": "repository",
+        "id": "heldstate",
+        "path": "engine/src/inputoutputmap.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "8f35cbf32b496c20285fc6f709e293e562b78e8769baef745953061e591d67b1",
+        "bytes": 52075
+      },
+      {
+        "kind": "repository",
+        "id": "heldoutput",
+        "path": "engine/src/universe.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "38de75f9b78c699d9247516d1220819a003fe8188ca95d89f6169cf89be1bf7b",
+        "bytes": 49959
+      },
+      {
+        "kind": "repository",
+        "id": "outputsource",
+        "path": "engine/src/outputpatch.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "5c6123f3c277d2c7e6697f7c930abb4b103426f64717221db3fb326765c86d8a",
+        "bytes": 7665
+      },
+      {
+        "kind": "repository",
+        "id": "mixlayer",
+        "path": "engine/src/mixlayer.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "36f27af0ae5b672749750b9b24fc65a4d85df09ab8dfad309d32778a0edb682b",
+        "bytes": 3837
+      },
+      {
+        "kind": "repository",
+        "id": "showmodel",
+        "path": "engine/src/show.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "1e8b942c57946fada85339d399b857e0c4b230ecde80b1b3256537770f28444e",
+        "bytes": 26721
+      },
+      {
+        "kind": "repository",
+        "id": "showlifecycle",
+        "path": "engine/src/show.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "19c5e65f114f7e493cfe86a3fe3c405e0e9cfd8ce437c6898744f9075c5803d6",
+        "bytes": 46066
+      },
+      {
+        "kind": "repository",
+        "id": "track",
+        "path": "engine/src/track.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "03e7fdbb5a6cc5e55587e1b6eab742ed02b492693353288a1dbde95ea0d44ee5",
+        "bytes": 4959
+      },
+      {
+        "kind": "repository",
+        "id": "showfunction",
+        "path": "engine/src/showfunction.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "2a5e4553e4bdab46f9074fd8b18b7906e43f53f93c1ac3aec7845b2f5a34c8bb",
+        "bytes": 4494
+      },
+      {
+        "kind": "repository",
+        "id": "automation",
+        "path": "engine/src/showclipautomation.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "2cc0cb9246a4c7ace1d9fb51a15ddffaf4e665951fc33b588a0a5ccb2f514a8e",
+        "bytes": 6635
+      },
+      {
+        "kind": "repository",
+        "id": "showruntime",
+        "path": "engine/src/showrunner.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "c01cf9bc55cdab567cef0b28db34e82b63189f0c95b50a19a5f3eb4dbd95f363",
+        "bytes": 51757
+      },
+      {
+        "kind": "repository",
+        "id": "clipdriver",
+        "path": "engine/src/showclipdriver.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "ab71a0d10401fb471d358dcd673633bd7d10a20aa0b258ada36406e51940c7ec",
+        "bytes": 15898
+      },
+      {
+        "kind": "repository",
+        "id": "commandtrack",
+        "path": "engine/src/showcommandtrack.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "14bb026e9f5e238312a79e914edbd2fdadf84419995def7c7424b729fb80536d",
+        "bytes": 29931
+      },
+      {
+        "kind": "repository",
+        "id": "showlog",
+        "path": "engine/src/showeventlog.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "6cc97b026085d601b5c9349bae4ba6d50240cab086b8f10169e4fe8b0f6b6b2a",
+        "bytes": 6704
+      },
+      {
+        "kind": "repository",
+        "id": "appwiring",
+        "path": "qmlui/app.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "c181e27bce4a7c4705fed5ccd821b245de9a6d7bdb378c057a41125d9c8be7f1",
+        "bytes": 67096
+      },
+      {
+        "kind": "repository",
+        "id": "recorder",
+        "path": "qmlui/showcommandrecorder.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "cba80ff76616ceadda32ba430eab80766fa66007cd3e4a0d0538c396503ce418",
+        "bytes": 37963
+      },
+      {
+        "kind": "repository",
+        "id": "showmanager",
+        "path": "qmlui/showmanager.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "a751f7806c1684cf8b22351c290404697ef564a71ca54994c06e3588e71186d5",
+        "bytes": 84812
+      },
+      {
+        "kind": "repository",
+        "id": "showmanagersections",
+        "path": "qmlui/showmanager.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "a751f7806c1684cf8b22351c290404697ef564a71ca54994c06e3588e71186d5",
+        "bytes": 84812
+      },
+      {
+        "kind": "repository",
+        "id": "vcactions",
+        "path": "qmlui/virtualconsole/vcbutton.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "03376dee4b743cc84210724f80e7c383ab997f1d0dcfeae3997fb93a7d9ab0e9",
+        "bytes": 32125
+      },
+      {
+        "kind": "repository",
+        "id": "songsections",
+        "path": "qmlui/songsections.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "59c6c0e108265bd379a69f37482d893cf4a09f6929313d429c8565fa07661031",
+        "bytes": 3414
+      },
+      {
+        "kind": "repository",
+        "id": "songdirector",
+        "path": "qmlui/songdirector.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "69c6e901756ff6e099ff1bd4dae1295d1a6ffc7f4a4495257b14a899187ce984",
+        "bytes": 31787
+      },
+      {
+        "kind": "repository",
+        "id": "edmstructure",
+        "path": "qmlui/edmstructure.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "34cfe3350b1638feaba442c5912144c706eaa32e05a2d499daa43b01e8c73f87",
+        "bytes": 6813
+      },
+      {
+        "kind": "repository",
+        "id": "showfactory",
+        "path": "qmlui/showfactory.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "a90ee1f734059ee73cd529601ff3a5ed0290d18080a306eb1b96c5b0be1def18",
+        "bytes": 7977
+      },
+      {
+        "kind": "repository",
+        "id": "perform",
+        "path": "qmlui/performfsm.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "a41478663c60e07ddf8848a4aa3b1e4b21231c7e1b2066313d507466b4ca6c87",
+        "bytes": 7524
+      },
+      {
+        "kind": "repository",
+        "id": "vdjbridge",
+        "path": "qmlui/vdjbridge.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "18f1c061b491cf96e10cf11b0859e9be6ecd98f384cda50ec1c20c601f39b546",
+        "bytes": 17999
+      },
+      {
+        "kind": "repository",
+        "id": "djmanager",
+        "path": "qmlui/djmanager.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "fabfd5f56ca018d8676873bdddaa4b9aef1e4f69d8219a90aa82a7cbc39d73cd",
+        "bytes": 28812
+      },
+      {
+        "kind": "repository",
+        "id": "djset",
+        "path": "qmlui/djsetrecorder.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "169140044aa095be08721550997b2a7863a81be50e1e498d941338d4839f70c1",
+        "bytes": 13560
+      },
+      {
+        "kind": "repository",
+        "id": "workspace",
+        "path": "qmlui/app.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "c181e27bce4a7c4705fed5ccd821b245de9a6d7bdb378c057a41125d9c8be7f1",
+        "bytes": 67096
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "look-show-overview",
+        "inline": true,
+        "sha256": "606025e2b363ead7195a5205917320544cfb577a6ab710b611213ed91dda3f34",
+        "bytes": 1907
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "doc-function-tree",
+        "inline": true,
+        "sha256": "95ac107ce7f34de0beefe4dbaa315da08402b926d7ee8bdedc93185a283a9760",
+        "bytes": 892
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "show-tree",
+        "inline": true,
+        "sha256": "6e64d15825ffd9db9d16cf89205f5b37856dda5fa2ef5305d663feb0ea8b80b2",
+        "bytes": 832
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "perform-sequence",
+        "inline": true,
+        "sha256": "2259b96cdcaa01669ff04743ab96767d68c7f3a0107c2fe17d49b550c035206e",
+        "bytes": 1529
+      }
+    ]
+  }
+}

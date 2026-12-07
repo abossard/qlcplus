@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "efd828e3-634e-4d44-ab79-b6e8e4b9ad52",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/workspaces/qlcplus/abossard/qlcplus/.archify/explainer-overview-20261207-114733/candidate.archify.md",
+  "output": "/workspaces/qlcplus/abossard/qlcplus/docs/archify-system-map/index.html",
+  "specification": {
+    "sha256": "800f0456038d5cf15b37cfd543683b2167179487954c488a02ed241dffd4afe9",
+    "bytes": 2831
+  },
+  "artifact": {
+    "sha256": "84dd2f5a802ead5bf169a10580180aed2fd2e6edec15af64f55ff00f0a531e54",
+    "bytes": 195750
+  },
+  "explainer": {
+    "preparedSha256": "53111d42ae17defcb7920be1d051df5636e91923979ac477353ed157e65b069a",
+    "dependencies": []
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a1e23331-a7a0-4b3e-9ef0-b1865adf9c9b",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/workspaces/qlcplus/abossard/qlcplus/.archify/explainer-button-output-20261207-114733/candidate.archify.md",
+  "output": "/workspaces/qlcplus/abossard/qlcplus/docs/archify-system-map/button-output.html",
+  "specification": {
+    "sha256": "3aab13009ed17ef268186621b51ae0cfe2bd1b30fa1d5f6c243b545095bb65f6",
+    "bytes": 12462
+  },
+  "artifact": {
+    "sha256": "ee50f28c51d89e02006f8a06e797acb77f0487b90108da9e70340b4452853d89",
+    "bytes": 2658993
+  },
+  "explainer": {
+    "preparedSha256": "8c1ac817bb4a372993e3d0ca502ff3002d91e9e957a882b58a3d3e5d4ead9f97",
+    "dependencies": [
+      {
+        "kind": "repository",
+        "id": "vcqml",
+        "path": "qmlui/qml/virtualconsole/VCButtonItem.qml",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "4f246d2caf2d3378c44ff4eea533a80a9a484191861ad45508485ee32996f114",
+        "bytes": 9089
+      },
+      {
+        "kind": "repository",
+        "id": "flowqml",
+        "path": "qmlui/qml/flowconsole/FlowButtonItem.qml",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "116e529c5a766fec9704ce730ec93cc17abf66cdda8c4faafb93be61e8d393c3",
+        "bytes": 7841
+      },
+      {
+        "kind": "repository",
+        "id": "vcflow",
+        "path": "qmlui/flowconsole/flowconsole.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "6047bf192b7869a7383122903f53cae1cc67e5011493404c857b511459fade36",
+        "bytes": 25816
+      },
+      {
+        "kind": "repository",
+        "id": "vcbutton",
+        "path": "qmlui/virtualconsole/vcbutton.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "03376dee4b743cc84210724f80e7c383ab997f1d0dcfeae3997fb93a7d9ab0e9",
+        "bytes": 32125
+      },
+      {
+        "kind": "repository",
+        "id": "vcingress",
+        "path": "qmlui/virtualconsole/virtualconsole.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "1bc3d816530ac73cf63ff2dbc0dbf42709945d2c2a8716909de75695717935ef",
+        "bytes": 140081
+      },
+      {
+        "kind": "repository",
+        "id": "recorder",
+        "path": "qmlui/showcommandrecorder.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "146169d94f108cac9eada06fe5f83e30b0d1e5e4bdba199b11b04543da85f89f",
+        "bytes": 139292
+      },
+      {
+        "kind": "repository",
+        "id": "replay",
+        "path": "qmlui/showcommandrecorder.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "146169d94f108cac9eada06fe5f83e30b0d1e5e4bdba199b11b04543da85f89f",
+        "bytes": 139292
+      },
+      {
+        "kind": "repository",
+        "id": "showbatch",
+        "path": "engine/src/show.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "19c5e65f114f7e493cfe86a3fe3c405e0e9cfd8ce437c6898744f9075c5803d6",
+        "bytes": 46066
+      },
+      {
+        "kind": "repository",
+        "id": "mastertimer",
+        "path": "engine/src/mastertimer.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "77ff35715617174284da823543fa613002a51fc0999e2e035350d9b5096cc923",
+        "bytes": 17746
+      },
+      {
+        "kind": "repository",
+        "id": "timerfrequency",
+        "path": "engine/src/mastertimer.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "77ff35715617174284da823543fa613002a51fc0999e2e035350d9b5096cc923",
+        "bytes": 17746
+      },
+      {
+        "kind": "repository",
+        "id": "scene",
+        "path": "engine/src/scene.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "97e5bee04cf543fa919e2f496575f4471462e23f4f0e97f1b2d32174ae9f267e",
+        "bytes": 27363
+      },
+      {
+        "kind": "repository",
+        "id": "funcflash",
+        "path": "engine/src/function.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "4add5eb493479e449e4e7dbcc7ce462819669b0d9a50575684a95e254ad16b7c",
+        "bytes": 45572
+      },
+      {
+        "kind": "repository",
+        "id": "iomap",
+        "path": "engine/src/inputoutputmap.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "8f35cbf32b496c20285fc6f709e293e562b78e8769baef745953061e591d67b1",
+        "bytes": 52075
+      },
+      {
+        "kind": "repository",
+        "id": "universe",
+        "path": "engine/src/universe.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "38de75f9b78c699d9247516d1220819a003fe8188ca95d89f6169cf89be1bf7b",
+        "bytes": 49959
+      },
+      {
+        "kind": "repository",
+        "id": "heldframe",
+        "path": "engine/src/universe.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "38de75f9b78c699d9247516d1220819a003fe8188ca95d89f6169cf89be1bf7b",
+        "bytes": 49959
+      },
+      {
+        "kind": "repository",
+        "id": "outputpatch",
+        "path": "engine/src/outputpatch.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "10df9b064c82ca639259b3dd475c87ed823db108ead1bc53c554d1d24e8e7eaf",
+        "bytes": 7773
+      },
+      {
+        "kind": "repository",
+        "id": "ddp",
+        "path": "plugins/ddp/ddpcontroller.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "d48f1c7cc2ca722e1fa25f7c4c5efe51199902ed13ba9af7462847e1bdcfc893",
+        "bytes": 40826
+      },
+      {
+        "kind": "repository",
+        "id": "ddpheader",
+        "path": "plugins/ddp/ddppacketizer.h",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "d04790acd600c90c4d76a024aaa9803d729f80ed2069906cad2b9f1dfef225ff",
+        "bytes": 4383
+      },
+      {
+        "kind": "repository",
+        "id": "artnet",
+        "path": "plugins/artnet/src/artnetcontroller.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "0f823ebb098b1771bd1197fc762d14f7e07eae2475712b3405dd02b0414ea4eb",
+        "bytes": 16835
+      },
+      {
+        "kind": "repository",
+        "id": "e131",
+        "path": "plugins/E1.31/e131controller.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "d1f7703800d85629eb1ed35a04b00a118e383a850950057144c37e0ccd38fffa",
+        "bytes": 13206
+      },
+      {
+        "kind": "repository",
+        "id": "dmxusb",
+        "path": "plugins/dmxusb/src/enttecdmxusbpro.cpp",
+        "revision": "c7758f636ec2a0561459660e74ab7b9788a4d43e",
+        "sha256": "063a7bef41473d7041bfd311970086217637a644cdd07c98054f1a1218c45f44",
+        "bytes": 36583
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "button-control",
+        "inline": true,
+        "sha256": "7172e8557da03178370dea79d39b3154092306a7b00599a1c1ee345f40fafdce",
+        "bytes": 2188
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "button-output",
+        "inline": true,
+        "sha256": "1380cd7714236479022ce8dc901cc684dd0fe0fcb48a48f330bce40db1654c5a",
+        "bytes": 1506
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "ddp-burst",
+        "inline": true,
+        "sha256": "de4244eaf3b0ec6bb09026fdf1bc89cdc4ec5e2ec56d26283d1d15fe3a61f77c",
+        "bytes": 1063
+      }
+    ]
+  }
+}
